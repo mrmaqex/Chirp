@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the app
+        run: bash app.sh
+
+      - name: Publish APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" out/chirp.apk \
+            --title "Chirp build ${{ github.run_number }}" \
+            --notes "Download chirp.apk and install it on the phone."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chirp-apk
+          path: out/chirp.apk
