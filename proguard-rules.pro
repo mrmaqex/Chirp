@@ -1,0 +1,4 @@
+-repackageclasses cb
+-dontoptimize
+-dontwarn **
+-keep class app.chirp.old.** { *; }

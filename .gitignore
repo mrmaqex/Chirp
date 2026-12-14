@@ -1,0 +1,7 @@
+.aether/
+build/
+out/
+libs/
+*.apk
+*.jks
+*.dex
