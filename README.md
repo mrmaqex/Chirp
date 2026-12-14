@@ -103,19 +103,6 @@ python3 tools/make_app_sh.py
 # 3. commit app.sh + build.sh together with the .java changes
 ```
 
-## Backend (Supabase)
-
-The client talks to an existing Supabase project (host + anon key in
-`Http.java`). Server pieces that live in the Supabase dashboard:
-tables `posts`, `likes`, `follows`, `profiles`, views `post_feed` /
-`profile_stats`, RLS policies, and the `chirp-auth` Edge Function.
-
-Optional v0.7 server features (profile pictures, photo posts, view
-counts, guest posting) are prepared in [`supabase/`](supabase/) —
-see [supabase/README.md](supabase/README.md) for the paste-in setup.
-The app degrades gracefully without them (initial-letter avatars,
-text-only posts).
-
 ## Project layout
 
 ```
@@ -127,11 +114,5 @@ ROADMAP.md               feature roadmap (planned vs done)
 .github/workflows/       GitHub Actions: build APK + publish release
 ```
 
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md). Next up: enable guest posting on the
-server, then polish and bug-fixes from real-device testing.
-
----
 
 *Chirp — Twitter, for the phones everyone else forgot.*
