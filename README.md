@@ -13,11 +13,11 @@ Unlike many modern social media applications, Chirp is specifically designed wit
 
 ---
 
-## ✨ Current Features
+## Current Features
 
 The following features are already implemented and tested.
 
-### 👤 Accounts and Authentication
+### Accounts and Authentication
 - [x] Create a new account
 - [x] Log in using a username
 - [x] Log in using an email address
@@ -26,7 +26,7 @@ The following features are already implemented and tested.
 - [x] Automatic session refreshing
 - [x] Log out of your account
 
-### 📝 Posts and Timeline
+### Posts and Timeline
 - [x] Create and publish posts
 - [x] View the latest posts
 - [x] Refresh the timeline
@@ -35,7 +35,7 @@ The following features are already implemented and tested.
 - [x] Delete your own posts
 - [x] Support posts up to 1000 characters
 
-### ❤️ Social Interactions
+### Social Interactions
 - [x] Like posts
 - [x] Unlike posts
 - [x] Reply to posts
@@ -43,7 +43,7 @@ The following features are already implemented and tested.
 - [x] Display reply counts
 - [x] Display like counts
 
-### 👥 Profiles and Following
+### Profiles and Following
 - [x] View user profiles
 - [x] Edit your display name
 - [x] Edit your profile biography
@@ -57,31 +57,31 @@ The following features are already implemented and tested.
 
 ---
 
-## 🚀 Next Update – Planned Features
+## Next Update – Planned Features
 
 The next update will focus on expanding account customization and adding more essential social networking features.
 
-### 🎨 More Account Customization
+### More Account Customization
 - [ ] Profile pictures
 - [ ] More profile customization options
 - [ ] Improved profile editing
 - [ ] Additional account settings
 - [ ] More control over personal account information
 
-### 👤 Account Improvements
+### Account Improvements
 - [ ] Improved account management
 - [ ] More account preferences
 - [ ] Better login and registration experience
 - [ ] Improved password and account settings
 
-### 💬 More Basic Social Features
+### More Basic Social Features
 - [ ] Search for other users
 - [ ] Improved user discovery
 - [ ] More timeline options
 - [ ] Better post interactions
 - [ ] Additional social networking functionality
 
-### ⚙️ General Improvements
+### General Improvements
 - [ ] Improved user interface
 - [ ] Better navigation
 - [ ] Improved error messages
@@ -92,7 +92,7 @@ The next update will focus on expanding account customization and adding more es
 
 ---
 
-## 📱 Device Compatibility
+##  Device Compatibility
 
 Chirp is designed to support older Android devices.
 
@@ -114,7 +114,7 @@ Compatibility with additional devices is still being explored.
 
 ---
 
-## 🛠️ Technology and Development
+## Technology and Development
 
 Chirp is developed using lightweight Android technologies.
 
@@ -140,7 +140,7 @@ Chirp currently uses a lightweight Java-based Android application structure, wit
 
 ---
 
-## ⚠️ Development Status
+##  Development Status
 
 Chirp is currently under active development.
 
