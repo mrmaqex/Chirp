@@ -1008,10 +1008,21 @@ public class MainActivity extends Activity {
             sub += (sub.length() > 0 ? "\n" : "") + bio;
         }
         TextView subT = textMuted(sub, 13);
-        right.addView(nameT);
-        right.addView(subT, wrapBox(0, 2, 0, 0));
+        LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        right.addView(nameT, textLp);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = dip(2);
+        right.addView(subT, subLp);
         row.addView(makeAvatar(name, str(pr, "avatar_url"), 44));
-        row.addView(right, wrapBox(12, 0, 0, 0));
+        // Weighted (remaining width), NOT wrap-content: with single-line
+        // ellipsizing a wrap-content column measures zero-width and the
+        // name/subtext disappear (bug seen in Following list v0.7.3).
+        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        rightLp.leftMargin = dip(12);
+        row.addView(right, rightLp);
         row.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (name.length() > 0) {
