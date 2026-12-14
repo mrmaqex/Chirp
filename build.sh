@@ -1176,7 +1176,7 @@ public class MainActivity extends Activity {
         String letter = (name == null || name.length() == 0) ? "?"
                 : name.substring(0, 1).toUpperCase(Locale.US);
         initial.setText(letter);
-        initial.setTextSize(sp(sizeDip * 0.45f));
+        initial.setTextSize(sp((int) (sizeDip * 0.45f)));
         initial.setTypeface(Typeface.DEFAULT_BOLD);
         initial.setGravity(Gravity.CENTER);
         initial.setTextColor(THEME_TEXT);
