@@ -6,6 +6,10 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
+
 public class Api {
 
     static String accessToken;
@@ -17,6 +21,9 @@ public class Api {
     static final String MIN = "Prefer: return=minimal";
     static final String FIELDS =
             "id,author_id,username,body,created_at,like_count,reply_count,liked_by_me,parent_id";
+    // v0.7 extra columns (views/image_url/avatar_url). Tried first; if the
+    // server view does not have them yet, feed() falls back to FIELDS.
+    static final String FIELDS2 = FIELDS + ",views,image_url,avatar_url";
 
     static void init(Context c) {
         prefs = c.getSharedPreferences("chirp", 0);
@@ -132,7 +139,11 @@ public class Api {
     // ---------- posts ----------
     static JSONArray feed(String filter) throws Exception {
         Http.Resp r = authed("GET",
-                "/rest/v1/post_feed?select=" + FIELDS + "&" + filter + "&limit=40", null, null);
+                "/rest/v1/post_feed?select=" + FIELDS2 + "&" + filter + "&limit=40", null, null);
+        if (r.status != 200) {
+            r = authed("GET",
+                    "/rest/v1/post_feed?select=" + FIELDS + "&" + filter + "&limit=40", null, null);
+        }
         if (r.status != 200) {
             throw new Exception(errText(r));
         }
@@ -140,12 +151,41 @@ public class Api {
     }
 
     static void post(String text, long parentId) throws Exception {
+        post(text, parentId, null);
+    }
+
+    static void post(String text, long parentId, String imageUrl) throws Exception {
         JSONObject o = new JSONObject();
         o.put("body", text);
         if (parentId > 0) {
             o.put("parent_id", parentId);
         }
+        if (imageUrl != null && imageUrl.length() > 0) {
+            o.put("image_url", imageUrl);
+        }
         check(authed("POST", "/rest/v1/posts", o.toString(), MIN));
+    }
+
+    static void recordView(long id) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("post_id", id);
+            authed("POST", "/rest/v1/rpc/increment_post_views", o.toString(), MIN);
+        } catch (Exception ignore) {
+        }
+    }
+
+    // Upload a small JPEG to Supabase Storage (buckets created by
+    // supabase/v0.7_setup.sql). Returns the public URL.
+    static String uploadImage(byte[] jpg, String folder) throws Exception {
+        String file = userId + "/" + System.currentTimeMillis() + ".jpg";
+        Http.Resp r = Http.requestBytes("POST", "/storage/v1/object/" + folder + "/" + file,
+                accessToken, jpg, "image/jpeg", null);
+        if (!good(r)) {
+            throw new Exception("Photo upload failed. The owner must run "
+                    + "supabase/v0.7_setup.sql in the Supabase dashboard first. " + errText(r));
+        }
+        return "https://" + Http.HOST + "/storage/v1/object/public/" + folder + "/" + file;
     }
 
     static void deletePost(long id) throws Exception {
@@ -195,5 +235,104 @@ public class Api {
         o.put("display_name", displayName);
         o.put("bio", bio);
         check(authed("PATCH", "/rest/v1/profiles?username=eq." + name, o.toString(), MIN));
+    }
+
+    static void updateProfileFields(String name, JSONObject fields) throws Exception {
+        check(authed("PATCH", "/rest/v1/profiles?username=eq." + name, fields.toString(), MIN));
+    }
+
+    static JSONObject profileById(String id) throws Exception {
+        Http.Resp r = authed("GET", "/rest/v1/profiles?select=*&id=eq." + id, null, null);
+        if (r.status != 200) {
+            throw new Exception(errText(r));
+        }
+        JSONArray a = new JSONArray(r.body);
+        return a.length() > 0 ? a.getJSONObject(0) : null;
+    }
+
+    static JSONArray searchProfiles(String q) throws Exception {
+        String enc = URLEncoder.encode(q, "UTF-8");
+        Http.Resp r = authed("GET", "/rest/v1/profiles?select=*&or=(username.ilike.*" + enc
+                + "*,display_name.ilike.*" + enc + "*)&limit=20", null, null);
+        if (r.status != 200) {
+            throw new Exception(errText(r));
+        }
+        return new JSONArray(r.body);
+    }
+
+    static JSONArray recentProfiles() throws Exception {
+        Http.Resp r = authed("GET", "/rest/v1/profiles?select=*&limit=30", null, null);
+        if (r.status != 200) {
+            throw new Exception(errText(r));
+        }
+        return new JSONArray(r.body);
+    }
+
+    static List<String> followingIds() throws Exception {
+        Http.Resp r = authed("GET",
+                "/rest/v1/follows?select=followee_id&follower_id=eq." + userId, null, null);
+        if (r.status != 200) {
+            throw new Exception(errText(r));
+        }
+        List<String> out = new ArrayList<String>();
+        JSONArray a = new JSONArray(r.body);
+        for (int i = 0; i < a.length(); i++) {
+            out.add(a.getJSONObject(i).optString("followee_id"));
+        }
+        return out;
+    }
+
+    // Profiles of people that profileId follows, or who follow profileId.
+    static JSONArray followsProfiles(String profileId, boolean followingMine) throws Exception {
+        String col = followingMine ? "follower_id" : "followee_id";
+        Http.Resp r = authed("GET",
+                "/rest/v1/follows?select=*&" + col + "=eq." + profileId, null, null);
+        if (r.status != 200) {
+            throw new Exception(errText(r));
+        }
+        JSONArray a = new JSONArray(r.body);
+        JSONArray out = new JSONArray();
+        String other = followingMine ? "followee_id" : "follower_id";
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject pr = profileById(a.getJSONObject(i).optString(other));
+            if (pr != null) {
+                out.put(pr);
+            }
+        }
+        return out;
+    }
+
+    // ---------- account ----------
+    static void changePassword(String newPassword) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("password", newPassword);
+        check(authed("PUT", "/auth/v1/user", o.toString(), MIN));
+    }
+
+    static void forgotPassword(String email) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("email", email);
+        check(Http.request("POST", "/auth/v1/recover", null, o.toString(), null));
+    }
+
+    // ---------- guest posting (server: chirp-guest Edge Function) ----------
+    static void guestPost(String nickname, String text) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("nickname", nickname);
+        o.put("body", text);
+        Http.Resp r = Http.request("POST", "/functions/v1/chirp-guest", null, o.toString(), null);
+        if (!good(r)) {
+            throw new Exception("Guest posting is not enabled on the server yet "
+                    + "(owner: run supabase/README.md steps). " + errText(r));
+        }
+    }
+
+    static JSONArray guestFeed() throws Exception {
+        Http.Resp r = Http.request("GET",
+                "/rest/v1/guest_posts?select=*&order=created_at.desc&limit=40", null, null, null);
+        if (r.status != 200) {
+            throw new Exception(errText(r));
+        }
+        return new JSONArray(r.body);
     }
 }

@@ -28,10 +28,17 @@ public class Http {
     public static class Resp {
         public int status;
         public String body;
+        public byte[] bodyBytes;
     }
 
     public static Resp request(String method, String path, String bearer,
             String json, String extraHeader) throws IOException {
+        byte[] payload = json == null ? null : json.getBytes("UTF-8");
+        return requestBytes(method, path, bearer, payload, "application/json", extraHeader);
+    }
+
+    public static Resp requestBytes(String method, String path, String bearer,
+            byte[] payload, String contentType, String extraHeader) throws IOException {
         Socket sock = new Socket(HOST, 443);
         try {
             sock.setSoTimeout(30000);
@@ -39,7 +46,6 @@ public class Http {
                     sock.getInputStream(), sock.getOutputStream());
             proto.connect(new Client(new BcTlsCrypto(new SecureRandom())));
 
-            byte[] payload = json == null ? null : json.getBytes("UTF-8");
             StringBuffer h = new StringBuffer();
             h.append(method).append(" ").append(path).append(" HTTP/1.1\r\n");
             h.append("Host: ").append(HOST).append("\r\n");
@@ -51,7 +57,9 @@ public class Http {
                 h.append(extraHeader).append("\r\n");
             }
             if (payload != null) {
-                h.append("Content-Type: application/json\r\n");
+                h.append("Content-Type: ")
+                        .append(contentType == null ? "application/json" : contentType)
+                        .append("\r\n");
                 h.append("Content-Length: ").append(payload.length).append("\r\n");
             }
             h.append("Connection: close\r\n\r\n");
@@ -117,6 +125,7 @@ public class Http {
             body = new byte[b.length - start];
             System.arraycopy(b, start, body, 0, body.length);
         }
+        r.bodyBytes = body;
         r.body = new String(body, "UTF-8");
         return r;
     }

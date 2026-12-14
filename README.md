@@ -55,9 +55,6 @@ The following features are already implemented and tested.
 - [x] View posts from individual profiles
 - [x] See whether you already follow someone
 
-### Appearance
-- [x] Purple-blue theme (v0.6)
-
 ---
 
 ## Next Update – Planned Features
@@ -79,21 +76,19 @@ The next update will focus on expanding account customization and adding more es
 
 ### More Basic Social Features
 - [ ] Search for other users
-- [ ] Small picture uploads in posts
-- [ ] Guest posting without an account (IRC-style)
 - [ ] Improved user discovery
 - [ ] More timeline options
 - [ ] Better post interactions
 - [ ] Additional social networking functionality
 
 ### General Improvements
-- [x] Improved user interface — purple-blue theme
+- [ ] Improved user interface
 - [ ] Better navigation
 - [ ] Improved error messages
 - [ ] Performance optimizations
 - [ ] General bug fixes
 
-*Features listed above are planned and are not yet available in the current version, except the purple-blue theme added in v0.6. See `ROADMAP.md` for which features need Supabase server changes.*
+*Features listed above are planned and are not yet available in the current version.*
 
 ---
 
