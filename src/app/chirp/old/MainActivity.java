@@ -6,8 +6,14 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.ShapeDrawable;
+import android.graphics.drawable.shapes.RoundRectShape;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputFilter;
@@ -59,20 +65,24 @@ public class MainActivity extends Activity {
         }
     };
 
-    // Purple-blue theme (0.6, polished in 0.7): deep purple at the top
-    // fading to blue. All colors/APIs here exist since early Android,
-    // so minSdk 8 is safe.
+    // Purple-blue theme (0.7): deep purple at the top fading to blue.
+    // All colors/APIs here exist since early Android, so minSdk 8 is safe.
     private static final int THEME_PURPLE_TOP = 0xFF4C1D95;
     private static final int THEME_BLUE_BOTTOM = 0xFF1D4ED8;
     private static final int THEME_BUTTON = 0xFF7C3AED;
+    private static final int THEME_BUTTON_PRESSED = 0xFF6D28D9;
     private static final int THEME_TEXT = 0xFFFFFFFF;
     private static final int THEME_TEXT_ACCENT = 0xFFDDD6FE;
+    private static final int THEME_TEXT_MUTED = 0xFFB4A8F0;
     private static final int THEME_FIELD_BG = 0xFFEDE9FE;
     private static final int THEME_FIELD_TEXT = 0xFF1E1B4B;
-    private static final int THEME_ROW_BG = 0xFF312E81;
+    private static final int THEME_CARD_BG = 0xFF312E81;
+    private static final int THEME_CARD_BORDER = 0xFF4338CA;
     private static final int THEME_BADGE = 0xFF60A5FA;
+    private static final int THEME_LIKE_ACTIVE = 0xFFEF4444;
     private static final int[] AVATAR_COLORS = {
-        0xFF7C3AED, 0xFF2563EB, 0xFF6D28D9, 0xFF1D4ED8, 0xFF5B21B6, 0xFF3730A3
+        0xFF7C3AED, 0xFF2563EB, 0xFF6D28D9, 0xFF1D4ED8, 0xFF5B21B6, 0xFF3730A3,
+        0xFF9333EA, 0xFF2563EB, 0xFFDB2777, 0xFF0891B2, 0xFF65A30D, 0xFFEA580C
     };
 
     // The app owner's account gets the blue verified checkmark.
@@ -93,6 +103,21 @@ public class MainActivity extends Activity {
     private GradientDrawable themeBackground() {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] { THEME_PURPLE_TOP, THEME_BLUE_BOTTOM });
+        return g;
+    }
+
+    private GradientDrawable cardBackground() {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(THEME_CARD_BG);
+        g.setCornerRadius(dip(12));
+        g.setStroke(dip(1), THEME_CARD_BORDER);
+        return g;
+    }
+
+    private GradientDrawable buttonBackground(int normalColor, int pressedColor) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(normalColor);
+        g.setCornerRadius(dip(8));
         return g;
     }
 
@@ -129,10 +154,21 @@ public class MainActivity extends Activity {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
     }
 
+    private int sp(int sp) {
+        return (int) (sp * getResources().getDisplayMetrics().scaledDensity + 0.5f);
+    }
+
     private LinearLayout column() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setPadding(dip(12), dip(12), dip(12), dip(12));
+        l.setPadding(dip(16), dip(16), dip(16), dip(16));
+        l.setBackgroundDrawable(themeBackground());
+        return l;
+    }
+
+    private LinearLayout columnNoPad() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
         l.setBackgroundDrawable(themeBackground());
         return l;
     }
@@ -140,6 +176,7 @@ public class MainActivity extends Activity {
     private LinearLayout rowOf() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
         return l;
     }
 
@@ -158,28 +195,80 @@ public class MainActivity extends Activity {
         return p;
     }
 
-    private TextView text(String s, int size) {
+    private LinearLayout.LayoutParams matchBox(int l, int t, int r, int b) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.setMargins(dip(l), dip(t), dip(r), dip(b));
+        return p;
+    }
+
+    private TextView text(String s, int sizeSp) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(size);
-        t.setTextColor(size >= 22 ? THEME_TEXT_ACCENT : THEME_TEXT);
+        t.setTextSize(sp(sizeSp));
+        t.setTextColor(sizeSp >= 20 ? THEME_TEXT_ACCENT : THEME_TEXT);
+        t.setLineSpacing(0, 1.3f);
         return t;
     }
 
-    private Button button(String s) {
+    private TextView textMuted(String s, int sizeSp) {
+        TextView t = text(s, sizeSp);
+        t.setTextColor(THEME_TEXT_MUTED);
+        return t;
+    }
+
+    private Button primaryButton(String s) {
         Button b = new Button(this);
         b.setText(s);
-        b.setTextSize(16);
+        b.setTextSize(sp(16));
         b.setTextColor(THEME_TEXT);
-        b.setBackgroundColor(THEME_BUTTON);
-        b.setPadding(dip(14), dip(10), dip(14), dip(10));
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setBackgroundDrawable(buttonBackground(THEME_BUTTON, THEME_BUTTON_PRESSED));
+        b.setPadding(dip(24), dip(14), dip(24), dip(14));
+        b.setMinHeight(dip(48));
+        b.setGravity(Gravity.CENTER);
+        return b;
+    }
+
+    private Button secondaryButton(String s) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setTextSize(sp(15));
+        b.setTextColor(THEME_TEXT_ACCENT);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0x00000000);
+        g.setCornerRadius(dip(8));
+        g.setStroke(dip(1), THEME_CARD_BORDER);
+        b.setBackgroundDrawable(g);
+        b.setPadding(dip(20), dip(12), dip(20), dip(12));
+        b.setMinHeight(dip(48));
+        b.setGravity(Gravity.CENTER);
+        return b;
+    }
+
+    private Button iconButton(String s, int minWidthDip) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setTextSize(sp(18));
+        b.setTextColor(THEME_TEXT);
+        b.setBackgroundDrawable(buttonBackground(THEME_BUTTON, THEME_BUTTON_PRESSED));
+        b.setPadding(dip(12), dip(10), dip(12), dip(10));
+        b.setMinHeight(dip(48));
+        b.setMinWidth(dip(minWidthDip));
+        b.setGravity(Gravity.CENTER);
         return b;
     }
 
     private Button smallButton(String s) {
-        Button b = button(s);
-        b.setTextSize(13);
-        b.setPadding(dip(10), dip(7), dip(10), dip(7));
+        Button b = new Button(this);
+        b.setText(s);
+        b.setTextSize(sp(13));
+        b.setTextColor(THEME_TEXT);
+        b.setBackgroundDrawable(buttonBackground(THEME_BUTTON, THEME_BUTTON_PRESSED));
+        b.setPadding(dip(12), dip(8), dip(12), dip(8));
+        b.setMinHeight(dip(36));
+        b.setGravity(Gravity.CENTER);
         return b;
     }
 
@@ -188,16 +277,29 @@ public class MainActivity extends Activity {
         e.setHint(hint);
         e.setInputType(inputType);
         e.setTextColor(THEME_FIELD_TEXT);
-        e.setBackgroundColor(THEME_FIELD_BG);
-        e.setPadding(dip(8), dip(8), dip(8), dip(8));
+        e.setHintTextColor(0xFF8B7FD6);
+        e.setTextSize(sp(16));
+        e.setBackgroundDrawable(fieldBackground());
+        e.setPadding(dip(14), dip(14), dip(14), dip(14));
+        e.setMinHeight(dip(48));
+        e.setGravity(Gravity.CENTER_VERTICAL);
         return e;
     }
 
+    private GradientDrawable fieldBackground() {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(THEME_FIELD_BG);
+        g.setCornerRadius(dip(8));
+        g.setStroke(dip(1), THEME_CARD_BORDER);
+        return g;
+    }
+
     private EditText multiline(String hint, int max) {
-        EditText e = field(hint, InputType.TYPE_CLASS_TEXT);
-        e.setMinLines(2);
-        e.setGravity(Gravity.TOP);
+        EditText e = field(hint, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        e.setMinLines(3);
+        e.setGravity(Gravity.TOP | Gravity.START);
         e.setFilters(new InputFilter[] { new InputFilter.LengthFilter(max) });
+        e.setMinHeight(dip(100));
         return e;
     }
 
@@ -212,14 +314,14 @@ public class MainActivity extends Activity {
         return VERIFIED_NAME.equals(name);
     }
 
-    // "@name [blue check]  .  time" with the name bold.
+    // "@name [blue check]  ·  time" with the name bold.
     private SpannableString nameText(String name, String extra) {
         String s = "@" + name;
         if (isVerified(name)) {
-            s += " \u2713";
+            s += " ✓";
         }
         if (extra != null && extra.length() > 0) {
-            s += "  \u00B7  " + extra;
+            s += "  ·  " + extra;
         }
         SpannableString sp = new SpannableString(s);
         sp.setSpan(new StyleSpan(Typeface.BOLD), 0, 1 + name.length(),
@@ -244,6 +346,9 @@ public class MainActivity extends Activity {
         }
         if (m.indexOf("Weak password") >= 0 || m.indexOf("at least 6") >= 0) {
             return "Password is too short. Use at least 6 characters.";
+        }
+        if (m.indexOf("SESSION_EXPIRED") >= 0) {
+            return "Your session expired. Please log in again.";
         }
         return m;
     }
@@ -287,16 +392,16 @@ public class MainActivity extends Activity {
                 return "just now";
             }
             if (min < 60) {
-                return min + " min ago";
+                return min + "m";
             }
             long hours = min / 60;
             if (hours < 24) {
-                return hours + (hours == 1 ? " hour ago" : " hours ago");
+                return hours + "h";
             }
             if (hours < 48) {
                 return "yesterday";
             }
-            return new SimpleDateFormat("d MMM yyyy, HH:mm", Locale.US).format(d);
+            return new SimpleDateFormat("d MMM", Locale.US).format(d);
         } catch (Exception e) {
             return ts;
         }
@@ -470,39 +575,47 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    // Avatar box: initial letter on a purple/blue tile; Photo replaces it
-    // once the profile picture has downloaded (or stays hidden if the
-    // server has no avatar_url yet).
+    // Avatar: draws initial letter on colored circle. If image loads, replaces it.
     private FrameLayout makeAvatar(String name, String url, int sizeDip) {
         int px = dip(sizeDip);
         FrameLayout f = new FrameLayout(this);
         f.setLayoutParams(new LinearLayout.LayoutParams(px, px));
         int color = AVATAR_COLORS[Math.abs(name == null ? 0 : name.hashCode())
                 % AVATAR_COLORS.length];
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.RECTANGLE);
-        g.setCornerRadius(dip(10));
-        g.setColor(color);
+
+        // Initial letter view
         TextView initial = new TextView(this);
         initial.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         String letter = (name == null || name.length() == 0) ? "?"
                 : name.substring(0, 1).toUpperCase(Locale.US);
         initial.setText(letter);
-        initial.setTextSize(sizeDip / 2);
+        initial.setTextSize(sp((int) (sizeDip * 0.45f)));
         initial.setTypeface(Typeface.DEFAULT_BOLD);
         initial.setGravity(Gravity.CENTER);
         initial.setTextColor(THEME_TEXT);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(color);
         initial.setBackgroundDrawable(g);
         f.addView(initial);
+
+        // Image view (hidden until loaded)
         ImageView iv = new ImageView(this);
         iv.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
         iv.setVisibility(View.GONE);
+        // Make image circular
+        try {
+            GradientDrawable mask = new GradientDrawable();
+            mask.setShape(GradientDrawable.OVAL);
+            iv.setBackgroundDrawable(mask);
+        } catch (Exception ignore) {}
         f.addView(iv);
+
         if (url != null && url.length() > 0) {
-            loadImageInto(url, iv, 192);
+            loadImageInto(url, iv, sizeDip * 2);
         }
         return f;
     }
@@ -511,13 +624,18 @@ public class MainActivity extends Activity {
 
     private String likeLabel(JSONObject p) {
         boolean liked = p.optBoolean("liked_by_me", false);
-        return (liked ? "\u2665 " : "\u2661 ") + p.optInt("like_count", 0);
+        return (liked ? "♥ " : "♡ ") + p.optInt("like_count", 0);
     }
 
     private void relabelLike(Button b, JSONObject p) {
         boolean liked = p.optBoolean("liked_by_me", false);
         b.setText(likeLabel(p));
-        b.setTextColor(liked ? THEME_TEXT_ACCENT : THEME_TEXT);
+        b.setTextColor(liked ? THEME_LIKE_ACTIVE : THEME_TEXT_ACCENT);
+        if (liked) {
+            b.setTypeface(Typeface.DEFAULT_BOLD);
+        } else {
+            b.setTypeface(Typeface.DEFAULT);
+        }
     }
 
     private void toggleLike(final Button b, final JSONObject p, final TextView err,
@@ -557,10 +675,10 @@ public class MainActivity extends Activity {
     }
 
     private String statsLine(JSONObject p) {
-        String s = "Likes " + p.optInt("like_count", 0)
-                + "   Replies " + p.optInt("reply_count", 0);
+        String s = "♥ " + p.optInt("like_count", 0)
+                + "   ⟳ " + p.optInt("reply_count", 0);
         if (prefShowViews() && p.has("views")) {
-            s += "   Views " + p.optLong("views", 0);
+            s += "   👁 " + p.optLong("views", 0);
         }
         return s;
     }
@@ -569,13 +687,17 @@ public class MainActivity extends Activity {
 
     private View makePostRow(final JSONObject p, final Runnable back) {
         final String author = str(p, "username");
+        final long pid = p.optLong("id", 0);
+
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dip(10), dip(10), dip(10), dip(10));
-        card.setBackgroundColor(THEME_ROW_BG);
+        card.setPadding(dip(14), dip(14), dip(14), dip(14));
+        card.setBackgroundDrawable(cardBackground());
+        card.setLayoutParams(matchBox(0, 0, 0, 8));
 
+        // Top row: avatar + name/time
         LinearLayout top = rowOf();
-        FrameLayout av = makeAvatar(author, str(p, "avatar_url"), 48);
+        FrameLayout av = makeAvatar(author, str(p, "avatar_url"), 44);
         av.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (author.length() > 0) {
@@ -585,12 +707,12 @@ public class MainActivity extends Activity {
         });
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        right.setLayoutParams(weighted());
         TextView nameT = new TextView(this);
         nameT.setText(nameText(author, timeAgo(str(p, "created_at"))));
-        nameT.setTextSize(16);
+        nameT.setTextSize(sp(15));
         nameT.setTextColor(THEME_TEXT);
+        nameT.setLineSpacing(0, 1.2f);
         nameT.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (author.length() > 0) {
@@ -598,49 +720,67 @@ public class MainActivity extends Activity {
                 }
             }
         });
+
         String bodyText = str(p, "body");
         if (prefCompact() && bodyText.length() > 180) {
             bodyText = bodyText.substring(0, 180) + "...";
         }
-        TextView bodyT = text(bodyText, 16);
+        TextView bodyT = text(bodyText, 15);
+        bodyT.setTextColor(THEME_TEXT);
         right.addView(nameT);
-        right.addView(bodyT);
+        right.addView(bodyT, wrapBox(0, 4, 0, 0));
         top.addView(av);
         top.addView(right);
         card.addView(top);
 
+        // Post image
         String img = str(p, "image_url");
         if (img.length() > 0) {
             ImageView iv = new ImageView(this);
             iv.setAdjustViewBounds(true);
-            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setMaxHeight(dip(400));
+            GradientDrawable imgBg = new GradientDrawable();
+            imgBg.setColor(0xFF1E1B4B);
+            imgBg.setCornerRadius(dip(8));
+            iv.setBackgroundDrawable(imgBg);
+            iv.setPadding(dip(2), dip(2), dip(2), dip(2));
             loadImageInto(img, iv, 640);
-            card.addView(iv, wrapBox(0, 8, 0, 0));
+            card.addView(iv, wrapBox(0, 10, 0, 0));
         }
 
+        // Action bar: Like | Reply | Views
         LinearLayout actions = rowOf();
+        actions.setPadding(dip(4), dip(8), dip(4), 0);
+
         final Button likeB = smallButton(likeLabel(p));
         relabelLike(likeB, p);
+        likeB.setMinWidth(dip(80));
         likeB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 toggleLike(likeB, p, feedStatus, null);
             }
         });
-        Button replyB = smallButton("Reply (" + p.optInt("reply_count", 0) + ")");
+
+        Button replyB = smallButton("⟳ " + p.optInt("reply_count", 0));
+        replyB.setMinWidth(dip(80));
         replyB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 showPost(p, back);
             }
         });
-        actions.addView(likeB);
-        actions.addView(replyB, wrapBox(8, 0, 0, 0));
-        if (prefShowViews() && p.has("views")) {
-            TextView vt = text("Views " + p.optLong("views", 0), 13);
-            vt.setPadding(dip(10), dip(6), 0, 0);
-            actions.addView(vt);
-        }
-        card.addView(actions, wrapBox(0, 6, 0, 0));
 
+        actions.addView(likeB);
+        actions.addView(replyB, wrapBox(12, 0, 0, 0));
+
+        if (prefShowViews() && p.has("views")) {
+            TextView vt = textMuted("👁 " + p.optLong("views", 0), 12);
+            actions.addView(vt, weighted());
+        }
+
+        card.addView(actions);
+
+        // Tap card to open post (excluding buttons)
         card.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 showPost(p, back);
@@ -656,11 +796,7 @@ public class MainActivity extends Activity {
         }
         for (int i = 0; i < arr.length(); i++) {
             try {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
-                lp.bottomMargin = dip(6);
-                container.addView(makePostRow(arr.getJSONObject(i), back), lp);
+                container.addView(makePostRow(arr.getJSONObject(i), back));
             } catch (Exception ignore) {
             }
         }
@@ -670,24 +806,24 @@ public class MainActivity extends Activity {
         String nick = str(g, "nickname");
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dip(10), dip(10), dip(10), dip(10));
-        card.setBackgroundColor(THEME_ROW_BG);
+        card.setPadding(dip(14), dip(14), dip(14), dip(14));
+        card.setBackgroundDrawable(cardBackground());
+        card.setLayoutParams(matchBox(0, 0, 0, 8));
+
         LinearLayout top = rowOf();
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        right.setLayoutParams(weighted());
         TextView nameT = new TextView(this);
         nameT.setText(nameText(nick, timeAgo(str(g, "created_at"))));
-        nameT.setTextSize(16);
+        nameT.setTextSize(sp(15));
         nameT.setTextColor(THEME_TEXT);
-        TextView bodyT = text(str(g, "body"), 16);
-        TextView tag = text("Guest post (no account)", 12);
-        tag.setTextColor(THEME_TEXT_ACCENT);
+        TextView bodyT = text(str(g, "body"), 15);
+        TextView tag = textMuted("Guest post (no account)", 11);
         right.addView(nameT);
-        right.addView(bodyT);
-        right.addView(tag);
-        top.addView(makeAvatar(nick, "", 48));
+        right.addView(bodyT, wrapBox(0, 4, 0, 0));
+        right.addView(tag, wrapBox(0, 6, 0, 0));
+        top.addView(makeAvatar(nick, "", 44));
         top.addView(right);
         card.addView(top);
         return card;
@@ -695,16 +831,19 @@ public class MainActivity extends Activity {
 
     private View makePersonRow(final JSONObject pr, final Runnable back) {
         final String name = str(pr, "username");
-        LinearLayout row = rowOf();
-        row.setPadding(dip(10), dip(10), dip(10), dip(10));
-        row.setBackgroundColor(THEME_ROW_BG);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dip(14), dip(12), dip(14), dip(12));
+        row.setBackgroundDrawable(cardBackground());
+        row.setLayoutParams(matchBox(0, 0, 0, 8));
+
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        right.setLayoutParams(weighted());
         TextView nameT = new TextView(this);
         nameT.setText(nameText(name, ""));
-        nameT.setTextSize(17);
+        nameT.setTextSize(sp(16));
         nameT.setTextColor(THEME_TEXT);
         String sub = str(pr, "display_name");
         if (name.equals(Api.username)) {
@@ -714,11 +853,11 @@ public class MainActivity extends Activity {
         if (bio.length() > 0) {
             sub += (sub.length() > 0 ? "\n" : "") + bio;
         }
-        TextView subT = text(sub, 13);
+        TextView subT = textMuted(sub, 13);
         right.addView(nameT);
-        right.addView(subT);
-        row.addView(makeAvatar(name, str(pr, "avatar_url"), 48));
-        row.addView(right);
+        right.addView(subT, wrapBox(0, 2, 0, 0));
+        row.addView(makeAvatar(name, str(pr, "avatar_url"), 44));
+        row.addView(right, wrapBox(12, 0, 0, 0));
         row.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (name.length() > 0) {
@@ -736,11 +875,7 @@ public class MainActivity extends Activity {
         }
         for (int i = 0; i < arr.length(); i++) {
             try {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
-                lp.bottomMargin = dip(6);
-                container.addView(makePersonRow(arr.getJSONObject(i), back), lp);
+                container.addView(makePersonRow(arr.getJSONObject(i), back));
             } catch (Exception ignore) {
             }
         }
@@ -763,17 +898,19 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         sv.addView(container);
         sv.setLayoutParams(fill());
+        sv.setFillViewport(true);
         return sv;
     }
 
     private LinearLayout listColumn() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
+        l.setPadding(dip(4), dip(4), dip(4), dip(4));
         return l;
     }
 
     private Button backButton(final Runnable back) {
-        Button b = button("Back");
+        Button b = secondaryButton("Back");
         b.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (back != null) {
@@ -788,38 +925,52 @@ public class MainActivity extends Activity {
 
     private void showLogin() {
         LinearLayout l = column();
-        l.addView(text("Chirp", 28));
-        final EditText user = field("Username or email",
-                InputType.TYPE_CLASS_TEXT);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView logo = text("Chirp", 32);
+        logo.setTypeface(Typeface.DEFAULT_BOLD);
+        logo.setGravity(Gravity.CENTER);
+        l.addView(logo, matchBox(0, 0, 0, 8));
+        l.addView(textMuted("Twitter for ancient Android", 13), matchBox(0, 0, 0, 24));
+
+        final EditText user = field("Username or email", InputType.TYPE_CLASS_TEXT);
         final EditText pass = field("Password (min 6 characters)",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         final EditText email = field("Email (only for sign up)",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        final TextView msg = text("", 14);
-        Button login = button("Log in");
-        Button signup = button("Sign up");
-        Button forgot = button("Forgot password?");
-        Button guest = button("Post as guest (no account)");
+        final TextView msg = textMuted("", 13);
+        msg.setGravity(Gravity.CENTER);
+        msg.setMinHeight(dip(20));
+
         CheckBox showPass = new CheckBox(this);
         showPass.setText("Show password");
-        showPass.setTextColor(THEME_TEXT);
+        showPass.setTextColor(THEME_TEXT_ACCENT);
+        showPass.setTextSize(sp(14));
+        showPass.setPadding(0, dip(8), 0, dip(8));
         showPass.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 pass.setInputType(checked ? InputType.TYPE_CLASS_TEXT
                         : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                pass.setSelection(pass.getText().length());
             }
         });
-        l.addView(user);
-        l.addView(pass);
-        l.addView(showPass);
-        l.addView(email);
-        l.addView(login);
-        l.addView(signup);
-        l.addView(forgot);
-        l.addView(guest);
-        l.addView(text("New here? Type a username, email and password, then Sign up. "
-                + "Already have an account? Log in.", 13));
-        l.addView(msg);
+
+        Button login = primaryButton("Log in");
+        Button signup = primaryButton("Sign up");
+        Button forgot = secondaryButton("Forgot password?");
+        Button guest = secondaryButton("Post as guest (no account)");
+
+        l.addView(user, matchBox(0, 0, 0, 10));
+        l.addView(pass, matchBox(0, 0, 0, 10));
+        l.addView(showPass, matchBox(0, 0, 0, 10));
+        l.addView(email, matchBox(0, 0, 0, 16));
+        l.addView(login, matchBox(0, 0, 0, 10));
+        l.addView(signup, matchBox(0, 0, 0, 10));
+        l.addView(forgot, matchBox(0, 0, 0, 10));
+        l.addView(guest, matchBox(0, 0, 0, 24));
+        l.addView(textMuted("New here? Type a username, email and password, then Sign up.\nAlready have an account? Log in.", 12), matchBox(0, 0, 0, 10));
+        l.addView(msg, matchBox(0, 0, 0, 0));
+
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundDrawable(themeBackground());
         sv.addView(l);
@@ -894,8 +1045,7 @@ public class MainActivity extends Activity {
                     }
                 }, new Runnable() {
                     public void run() {
-                        msg.setText("If that email has an account, a reset email is on "
-                                + "its way. Check your inbox (needs Supabase email on).");
+                        msg.setText("If that email has an account, a reset email is on its way.\nCheck your inbox (needs Supabase email enabled).");
                     }
                 }, null, msg);
             }
@@ -917,24 +1067,28 @@ public class MainActivity extends Activity {
 
     private void showGuestCompose(final Runnable back) {
         LinearLayout l = column();
-        l.addView(text("Post as guest", 24));
-        l.addView(text("No account needed. Pick a nickname and post, IRC-style. "
-                + "Guests cannot like, follow or edit a profile.", 14));
-        final EditText nick = field("Guest nickname (3-20 letters/numbers/_)",
-                InputType.TYPE_CLASS_TEXT);
+        TextView title = text("Post as guest", 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        l.addView(title, matchBox(0, 0, 0, 8));
+        l.addView(textMuted("No account needed. Pick a nickname and post, IRC-style.\nGuests cannot like, follow or edit a profile.", 13), matchBox(0, 0, 0, 20));
+
+        final EditText nick = field("Guest nickname (3-20 letters/numbers/_)", InputType.TYPE_CLASS_TEXT);
         if (Api.username != null) {
             nick.setText(Api.username);
         }
         final EditText body = multiline("What's happening? (up to 1000 characters)", 1000);
-        final TextView st = text("", 14);
-        Button post = button("Post as guest");
-        l.addView(nick);
-        l.addView(body);
-        l.addView(post);
+        final TextView st = textMuted("", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
+        Button post = primaryButton("Post as guest");
+        l.addView(nick, matchBox(0, 0, 0, 10));
+        l.addView(body, matchBox(0, 0, 0, 10));
+        l.addView(post, matchBox(0, 0, 0, 10));
         if (back != null) {
-            l.addView(backButton(back));
+            l.addView(backButton(back), matchBox(0, 0, 0, 10));
         }
-        l.addView(st);
+        l.addView(st, matchBox(0, 0, 0, 0));
+
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundDrawable(themeBackground());
         sv.addView(l);
@@ -945,7 +1099,7 @@ public class MainActivity extends Activity {
                 final String n = nick.getText().toString().trim();
                 final String t = body.getText().toString().trim();
                 if (!n.matches("[A-Za-z0-9_]{3,20}")) {
-                    st.setText("Nickname must be 3-20 letters/numbers/_ .");
+                    st.setText("Nickname must be 3-20 letters/numbers/_.");
                     return;
                 }
                 if (t.length() == 0) {
@@ -960,8 +1114,7 @@ public class MainActivity extends Activity {
                 }, new Runnable() {
                     public void run() {
                         body.setText("");
-                        st.setText("Guest post sent. Thank you! "
-                                + "(Logged-in users see it in the Guests tab.)");
+                        st.setText("Guest post sent! Logged-in users see it in the Guests tab.");
                     }
                 }, null, st);
             }
@@ -972,7 +1125,18 @@ public class MainActivity extends Activity {
 
     private void setTabStyles(Button[] tabs, int active) {
         for (int i = 0; i < tabs.length; i++) {
-            tabs[i].setTextColor(i == active ? THEME_TEXT_ACCENT : THEME_TEXT);
+            if (i == active) {
+                tabs[i].setTextColor(THEME_TEXT_ACCENT);
+                tabs[i].setTypeface(Typeface.DEFAULT_BOLD);
+                GradientDrawable g = new GradientDrawable();
+                g.setColor(0x33FFFFFF);
+                g.setCornerRadius(dip(8));
+                tabs[i].setBackgroundDrawable(g);
+            } else {
+                tabs[i].setTextColor(THEME_TEXT_MUTED);
+                tabs[i].setTypeface(Typeface.DEFAULT);
+                tabs[i].setBackgroundDrawable(null);
+            }
         }
     }
 
@@ -983,47 +1147,78 @@ public class MainActivity extends Activity {
             feedPhotoPreview.setVisibility(View.GONE);
         }
         if (feedPhotoBtn != null) {
-            feedPhotoBtn.setText("Photo");
+            feedPhotoBtn.setText("📷 Photo");
         }
     }
 
     private void showFeed() {
-        LinearLayout root = column();
+        LinearLayout root = columnNoPad();
 
-        LinearLayout header = rowOf();
+        // Header bar
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.addView(text("Chirp", 26), weighted());
-        Button refresh = button("\u21BB");
+        header.setPadding(dip(12), dip(10), dip(12), dip(10));
+        header.setBackgroundColor(0xCC000000); // semi-transparent dark
+
+        TextView title = text("Chirp", 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(THEME_TEXT);
+        title.setLayoutParams(weighted());
+
+        Button refresh = iconButton("↻", 48);
         refresh.setContentDescription("Refresh");
-        refresh.setLayoutParams(new LinearLayout.LayoutParams(dip(52), dip(52)));
         refresh.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 refreshFeed();
             }
         });
-        Button menu = button("\u2630 Menu");
+
+        Button menu = iconButton("☰", 48);
         menu.setContentDescription("Menu");
         menu.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 showMainMenu();
             }
         });
-        header.addView(refresh);
-        LinearLayout.LayoutParams menuLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dip(52));
-        menuLp.leftMargin = dip(8);
-        header.addView(menu, menuLp);
+
+        header.addView(title);
+        header.addView(refresh, wrapBox(8, 0, 0, 0));
+        header.addView(menu, wrapBox(8, 0, 0, 0));
         root.addView(header);
 
-        TextView signed = text("Signed in as @" + Api.username
-                + (isVerified(Api.username) ? " \u2713" : ""), 13);
-        signed.setTextColor(THEME_TEXT_ACCENT);
-        root.addView(signed);
+        // Signed in as
+        LinearLayout userBar = new LinearLayout(this);
+        userBar.setOrientation(LinearLayout.HORIZONTAL);
+        userBar.setGravity(Gravity.CENTER_VERTICAL);
+        userBar.setPadding(dip(16), dip(10), dip(16), dip(10));
+        userBar.setBackgroundColor(0x88000000);
+        TextView signed = textMuted("Signed in as @" + Api.username + (isVerified(Api.username) ? " ✓" : ""), 13);
+        signed.setGravity(Gravity.CENTER);
+        signed.setLayoutParams(weighted());
+        userBar.addView(signed);
+        root.addView(userBar);
 
-        LinearLayout tabs = rowOf();
-        final Button allB = smallButton("All posts");
-        final Button follB = smallButton("Following");
-        final Button guestB = smallButton("Guests");
+        // Tabs
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        tabs.setGravity(Gravity.CENTER);
+        tabs.setPadding(dip(16), dip(8), dip(16), dip(8));
+        final Button allB = new Button(this);
+        allB.setText("All posts");
+        allB.setTextSize(sp(14));
+        allB.setBackgroundDrawable(null);
+        allB.setPadding(dip(16), dip(8), dip(16), dip(8));
+        final Button follB = new Button(this);
+        follB.setText("Following");
+        follB.setTextSize(sp(14));
+        follB.setBackgroundDrawable(null);
+        follB.setPadding(dip(16), dip(8), dip(16), dip(8));
+        final Button guestB = new Button(this);
+        guestB.setText("Guests");
+        guestB.setTextSize(sp(14));
+        guestB.setBackgroundDrawable(null);
+        guestB.setPadding(dip(16), dip(8), dip(16), dip(8));
         final Button[] tabArr = new Button[] { allB, follB, guestB };
         allB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -1046,27 +1241,50 @@ public class MainActivity extends Activity {
                 refreshFeed();
             }
         });
-        tabs.addView(allB, weighted());
-        tabs.addView(follB, weighted());
-        tabs.addView(guestB, weighted());
+        tabs.addView(allB);
+        tabs.addView(follB, wrapBox(16, 0, 0, 0));
+        tabs.addView(guestB, wrapBox(16, 0, 0, 0));
         setTabStyles(tabArr, feedTab);
-        root.addView(tabs, wrapBox(0, 8, 0, 0));
+        root.addView(tabs);
+
+        // Compose bar
+        LinearLayout compose = new LinearLayout(this);
+        compose.setOrientation(LinearLayout.VERTICAL);
+        compose.setPadding(dip(16), dip(12), dip(16), dip(12));
+        compose.setBackgroundColor(0x88000000);
 
         final EditText box = multiline("What's happening? (up to 1000 characters)", 1000);
+        box.setMinHeight(dip(80));
+
         feedPhotoPreview = new ImageView(this);
         feedPhotoPreview.setAdjustViewBounds(true);
+        feedPhotoPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        feedPhotoPreview.setMaxHeight(dip(200));
         feedPhotoPreview.setVisibility(View.GONE);
-        feedPhotoBtn = button("Photo");
-        final Button postBtn = button("Post");
-        feedStatus = text("", 13);
-        root.addView(box, wrapBox(0, 8, 0, 0));
-        root.addView(feedPhotoPreview, wrapBox(0, 6, 0, 0));
-        LinearLayout btnRow = rowOf();
-        btnRow.addView(feedPhotoBtn, weighted());
-        btnRow.addView(postBtn, weighted());
-        root.addView(btnRow, wrapBox(0, 6, 0, 0));
-        root.addView(feedStatus);
+        GradientDrawable pvBg = new GradientDrawable();
+        pvBg.setColor(0xFF1E1B4B);
+        pvBg.setCornerRadius(dip(8));
+        feedPhotoPreview.setBackgroundDrawable(pvBg);
+        feedPhotoPreview.setPadding(dip(4), dip(4), dip(4), dip(4));
 
+        feedPhotoBtn = secondaryButton("📷 Photo");
+        feedPhotoBtn.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dip(40)));
+        final Button postBtn = primaryButton("Post");
+        feedStatus = textMuted("", 12);
+        feedStatus.setGravity(Gravity.CENTER);
+        feedStatus.setMinHeight(dip(20));
+
+        compose.addView(box);
+        LinearLayout previewRow = rowOf();
+        previewRow.addView(feedPhotoPreview, new LinearLayout.LayoutParams(dip(80), dip(80)));
+        previewRow.addView(feedPhotoBtn, wrapBox(10, 0, 0, 0));
+        compose.addView(previewRow, wrapBox(0, 8, 0, 0));
+        compose.addView(postBtn, wrapBox(0, 10, 0, 0));
+        compose.addView(feedStatus);
+        root.addView(compose);
+
+        // Posts list
         feedPostsCol = listColumn();
         root.addView(scrollWith(feedPostsCol));
         go(root, null);
@@ -1086,7 +1304,7 @@ public class MainActivity extends Activity {
                             feedPhotoPreview.setVisibility(View.VISIBLE);
                         }
                         if (feedPhotoBtn != null) {
-                            feedPhotoBtn.setText("Photo chosen - tap to remove");
+                            feedPhotoBtn.setText("✕ Remove photo");
                         }
                     }
                 });
@@ -1126,7 +1344,6 @@ public class MainActivity extends Activity {
             }
         });
 
-        clearPendingPhoto();
         refreshFeed();
     }
 
@@ -1151,11 +1368,7 @@ public class MainActivity extends Activity {
                     if (a != null) {
                         for (int i = 0; i < a.length(); i++) {
                             try {
-                                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                                        ViewGroup.LayoutParams.MATCH_PARENT,
-                                        ViewGroup.LayoutParams.WRAP_CONTENT);
-                                lp.bottomMargin = dip(6);
-                                c.addView(makeGuestRow(a.getJSONObject(i)), lp);
+                                c.addView(makeGuestRow(a.getJSONObject(i)));
                             } catch (Exception ignore) {
                             }
                         }
@@ -1174,8 +1387,7 @@ public class MainActivity extends Activity {
                 public void run() throws Exception {
                     List<String> ids = Api.followingIds();
                     if (ids.isEmpty()) {
-                        follEmpty[0] = "You are not following anyone yet. "
-                                + "Use Menu > People to follow, then Follow someone.";
+                        follEmpty[0] = "You are not following anyone yet.\nUse Menu > People to follow someone.";
                     } else {
                         String filter = "parent_id=is.null&order=created_at.desc"
                                 + "&author_id=in.(" + joinIds(ids) + ")";
@@ -1229,7 +1441,7 @@ public class MainActivity extends Activity {
 
     private void showMainMenu() {
         String[] items = {
-            "New post (top)",
+            "New post (scroll to top)",
             "Refresh feed",
             "My profile",
             "Search people",
@@ -1287,15 +1499,19 @@ public class MainActivity extends Activity {
 
     private void showSearch(final Runnable back) {
         LinearLayout root = column();
-        root.addView(text("Search people", 24));
-        final EditText q = field("Username or name (at least 2 letters)",
-                InputType.TYPE_CLASS_TEXT);
-        Button btn = button("Search");
-        final TextView st = text("", 14);
+        TextView title = text("Search people", 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(title, matchBox(0, 0, 0, 16));
+
+        final EditText q = field("Username or name (at least 2 letters)", InputType.TYPE_CLASS_TEXT);
+        Button btn = primaryButton("Search");
+        final TextView st = textMuted("", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
         final LinearLayout col = listColumn();
-        root.addView(q);
-        root.addView(btn);
-        root.addView(st);
+        root.addView(q, matchBox(0, 0, 0, 10));
+        root.addView(btn, matchBox(0, 0, 0, 10));
+        root.addView(st, matchBox(0, 0, 0, 10));
         root.addView(scrollWith(col));
         go(root, back);
 
@@ -1332,11 +1548,15 @@ public class MainActivity extends Activity {
 
     private void showDiscovery(final Runnable back) {
         LinearLayout root = column();
-        root.addView(text("People to follow", 24));
-        root.addView(text("Tap a person to see their profile and Follow them.", 13));
-        final TextView st = text("Loading...", 14);
+        TextView title = text("People to follow", 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(title, matchBox(0, 0, 0, 8));
+        root.addView(textMuted("Tap a person to see their profile and Follow them.", 13), matchBox(0, 0, 0, 16));
+        final TextView st = textMuted("Loading...", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
         final LinearLayout col = listColumn();
-        root.addView(st);
+        root.addView(st, matchBox(0, 0, 0, 10));
         root.addView(scrollWith(col));
         go(root, back);
 
@@ -1364,10 +1584,14 @@ public class MainActivity extends Activity {
     private void showFollowList(final String name, final boolean followingMine,
             final Runnable back) {
         LinearLayout root = column();
-        root.addView(text((followingMine ? "Following" : "Followers") + " of @" + name, 24));
-        final TextView st = text("Loading...", 14);
+        TextView title = text((followingMine ? "Following" : "Followers") + " of @" + name, 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(title, matchBox(0, 0, 0, 16));
+        final TextView st = textMuted("Loading...", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
         final LinearLayout col = listColumn();
-        root.addView(st);
+        root.addView(st, matchBox(0, 0, 0, 10));
         root.addView(scrollWith(col));
         go(root, back);
 
@@ -1430,9 +1654,15 @@ public class MainActivity extends Activity {
             }
         };
 
-        LinearLayout root = column();
-        LinearLayout top = rowOf();
-        FrameLayout av = makeAvatar(author, str(p, "avatar_url"), 56);
+        LinearLayout root = columnNoPad();
+
+        // Post header
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dip(14), dip(12), dip(14), dip(12));
+        header.setBackgroundColor(0xCC000000);
+        FrameLayout av = makeAvatar(author, str(p, "avatar_url"), 44);
         av.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (author.length() > 0) {
@@ -1442,8 +1672,9 @@ public class MainActivity extends Activity {
         });
         TextView nameT = new TextView(this);
         nameT.setText(nameText(author, timeAgo(str(p, "created_at"))));
-        nameT.setTextSize(19);
+        nameT.setTextSize(sp(15));
         nameT.setTextColor(THEME_TEXT);
+        nameT.setLayoutParams(weighted());
         nameT.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (author.length() > 0) {
@@ -1451,37 +1682,67 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        top.addView(av);
-        top.addView(nameT, weighted());
-        root.addView(top);
+        Button backBtn = iconButton("←", 44);
+        backBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (back != null) {
+                    back.run();
+                }
+            }
+        });
+        header.addView(av);
+        header.addView(nameT);
+        header.addView(backBtn);
+        root.addView(header);
 
-        root.addView(text(str(p, "body"), 18), wrapBox(0, 10, 0, 0));
+        // Post content card
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dip(14), dip(14), dip(14), dip(14));
+        card.setBackgroundDrawable(cardBackground());
+        card.setLayoutParams(matchBox(16, 12, 16, 0));
+
+        TextView bodyT = text(str(p, "body"), 17);
+        bodyT.setTextColor(THEME_TEXT);
+        card.addView(bodyT);
+
         String img = str(p, "image_url");
         if (img.length() > 0) {
             ImageView iv = new ImageView(this);
             iv.setAdjustViewBounds(true);
-            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setMaxHeight(dip(400));
+            GradientDrawable imgBg = new GradientDrawable();
+            imgBg.setColor(0xFF1E1B4B);
+            imgBg.setCornerRadius(dip(8));
+            iv.setBackgroundDrawable(imgBg);
+            iv.setPadding(dip(2), dip(2), dip(2), dip(2));
             loadImageInto(img, iv, 800);
-            root.addView(iv, wrapBox(0, 8, 0, 0));
+            card.addView(iv, wrapBox(0, 12, 0, 0));
         }
 
-        final TextView stats = text(statsLine(p), 14);
-        root.addView(stats, wrapBox(0, 8, 0, 0));
+        final TextView stats = textMuted(statsLine(p), 13);
+        stats.setGravity(Gravity.START);
+        card.addView(stats, wrapBox(0, 12, 0, 0));
 
-        final TextView st = text("", 13);
+        // Actions
         LinearLayout actions = rowOf();
+        actions.setPadding(dip(4), dip(8), dip(4), 0);
+
         final Button likeB = smallButton(likeLabel(p));
         relabelLike(likeB, p);
+        likeB.setMinWidth(dip(80));
         likeB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                toggleLike(likeB, p, st, new Runnable() {
+                toggleLike(likeB, p, stats, new Runnable() {
                     public void run() {
                         stats.setText(statsLine(p));
                     }
                 });
             }
         });
-        Button profileB = smallButton("View profile");
+        Button profileB = smallButton("Profile");
+        profileB.setMinWidth(dip(80));
         profileB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (author.length() > 0) {
@@ -1490,12 +1751,11 @@ public class MainActivity extends Activity {
             }
         });
         actions.addView(likeB);
-        actions.addView(profileB, wrapBox(8, 0, 0, 0));
-        actions.addView(backButton(back), wrapBox(8, 0, 0, 0));
-        root.addView(actions, wrapBox(0, 6, 0, 0));
+        actions.addView(profileB, wrapBox(12, 0, 0, 0));
+        card.addView(actions);
 
         if (author.equals(Api.username)) {
-            Button del = smallButton("Delete this post");
+            Button del = smallButton("Delete post");
             del.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     async(new Work() {
@@ -1510,23 +1770,47 @@ public class MainActivity extends Activity {
                                 showFeed();
                             }
                         }
-                    }, null, st);
+                    }, null, stats);
                 }
             });
-            root.addView(del, wrapBox(0, 8, 0, 0));
+            card.addView(del, wrapBox(0, 8, 0, 0));
         }
+        root.addView(card);
 
-        root.addView(text("Replies", 16), wrapBox(0, 12, 0, 0));
+        // Replies section
+        LinearLayout repliesHeader = new LinearLayout(this);
+        repliesHeader.setOrientation(LinearLayout.HORIZONTAL);
+        repliesHeader.setGravity(Gravity.CENTER_VERTICAL);
+        repliesHeader.setPadding(dip(16), dip(16), dip(16), dip(8));
+        TextView replTitle = text("Replies", 18);
+        replTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        replTitle.setTextColor(THEME_TEXT);
+        repliesHeader.addView(replTitle, weighted());
+        root.addView(repliesHeader);
+
+        final TextView st = textMuted("", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
         root.addView(st);
+
         final LinearLayout repliesCol = listColumn();
         root.addView(scrollWith(repliesCol));
 
-        final EditText replyBox = multiline("Write a reply (up to 1000 characters)", 1000);
-        Button send = button("Reply");
-        LinearLayout sendRow = rowOf();
-        sendRow.addView(replyBox, weighted());
-        sendRow.addView(send, wrapBox(8, 0, 0, 0));
-        root.addView(sendRow, wrapBox(0, 6, 0, 0));
+        // Reply compose
+        LinearLayout replyCompose = new LinearLayout(this);
+        replyCompose.setOrientation(LinearLayout.HORIZONTAL);
+        replyCompose.setPadding(dip(16), dip(12), dip(16), dip(16));
+        replyCompose.setBackgroundColor(0x88000000);
+        final EditText replyBox = multiline("Write a reply...", 1000);
+        replyBox.setMinHeight(dip(60));
+        replyBox.setLayoutParams(weighted());
+        Button send = primaryButton("Reply");
+        send.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dip(44)));
+        replyCompose.addView(replyBox);
+        replyCompose.addView(send, wrapBox(12, 0, 0, 0));
+        root.addView(replyCompose);
+
         go(root, back);
 
         send.setOnClickListener(new View.OnClickListener() {
@@ -1573,25 +1857,59 @@ public class MainActivity extends Activity {
         final boolean[] following = new boolean[] { false };
         final int[] followers = new int[] { 0 };
 
-        LinearLayout root = column();
-        LinearLayout top = rowOf();
-        final FrameLayout av = makeAvatar(name, "", 64);
+        LinearLayout root = columnNoPad();
+
+        // Profile header
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dip(16), dip(24), dip(16), dip(16));
+        header.setBackgroundColor(0xCC000000);
+        header.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        final FrameLayout av = makeAvatar(name, "", 80);
         final ImageView avImg = (ImageView) av.getChildAt(1);
         TextView nameT = new TextView(this);
         nameT.setText(nameText(name, ""));
-        nameT.setTextSize(22);
+        nameT.setTextSize(sp(22));
+        nameT.setTypeface(Typeface.DEFAULT_BOLD);
         nameT.setTextColor(THEME_TEXT);
-        top.addView(av);
-        top.addView(nameT, weighted());
-        root.addView(top);
+        nameT.setGravity(Gravity.CENTER);
+        header.addView(av);
+        header.addView(nameT, wrapBox(0, 10, 0, 0));
 
-        final TextView info = text("", 15);
-        root.addView(info, wrapBox(0, 8, 0, 0));
+        root.addView(header);
 
-        final Button followersB = smallButton("Followers");
-        final Button followingB = smallButton("Following");
-        final TextView postsT = text("", 14);
-        LinearLayout statsRow = rowOf();
+        // Info card
+        LinearLayout infoCard = new LinearLayout(this);
+        infoCard.setOrientation(LinearLayout.VERTICAL);
+        infoCard.setPadding(dip(16), dip(16), dip(16), dip(16));
+        infoCard.setBackgroundDrawable(cardBackground());
+        infoCard.setLayoutParams(matchBox(16, 12, 16, 0));
+
+        final TextView info = textMuted("", 14);
+        info.setLineSpacing(0, 1.4f);
+        infoCard.addView(info);
+
+        root.addView(infoCard);
+
+        // Stats row
+        LinearLayout statsRow = new LinearLayout(this);
+        statsRow.setOrientation(LinearLayout.HORIZONTAL);
+        statsRow.setGravity(Gravity.CENTER);
+        statsRow.setPadding(dip(16), dip(16), dip(16), dip(8));
+        final Button followersB = new Button(this);
+        followersB.setTextSize(sp(13));
+        followersB.setTextColor(THEME_TEXT_ACCENT);
+        followersB.setBackgroundDrawable(null);
+        followersB.setPadding(dip(16), dip(8), dip(16), dip(8));
+        final Button followingB = new Button(this);
+        followingB.setTextSize(sp(13));
+        followingB.setTextColor(THEME_TEXT_ACCENT);
+        followingB.setBackgroundDrawable(null);
+        followingB.setPadding(dip(16), dip(8), dip(16), dip(8));
+        final TextView postsT = textMuted("", 13);
+        postsT.setGravity(Gravity.CENTER);
+        postsT.setLayoutParams(weighted());
         followersB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 showFollowList(name, false, self[0]);
@@ -1603,26 +1921,36 @@ public class MainActivity extends Activity {
             }
         });
         statsRow.addView(followersB);
-        statsRow.addView(followingB, wrapBox(8, 0, 0, 0));
-        statsRow.addView(postsT, wrapBox(10, 6, 0, 0));
-        root.addView(statsRow, wrapBox(0, 8, 0, 0));
+        statsRow.addView(followingB, wrapBox(24, 0, 0, 0));
+        statsRow.addView(postsT, wrapBox(24, 0, 0, 0));
+        root.addView(statsRow);
 
-        final TextView st = text("", 13);
+        // Action buttons
+        LinearLayout actionRow = new LinearLayout(this);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        actionRow.setGravity(Gravity.CENTER);
+        actionRow.setPadding(dip(16), dip(8), dip(16), dip(16));
         final boolean isMe = name.equals(Api.username);
-        final Button followB = button("Follow");
-        final Button editB = button("Edit profile");
-        final Button photoB = button("Change profile photo");
+        final Button followB = primaryButton("Follow");
         followB.setVisibility(isMe ? View.GONE : View.VISIBLE);
+        final Button editB = primaryButton("Edit profile");
         editB.setVisibility(isMe ? View.VISIBLE : View.GONE);
+        final Button photoB = secondaryButton("Change photo");
         photoB.setVisibility(isMe ? View.VISIBLE : View.GONE);
-        root.addView(followB, wrapBox(0, 8, 0, 0));
-        root.addView(editB, wrapBox(0, 8, 0, 0));
-        root.addView(photoB, wrapBox(0, 8, 0, 0));
-        root.addView(st);
+        actionRow.addView(followB);
+        actionRow.addView(editB, wrapBox(12, 0, 0, 0));
+        actionRow.addView(photoB, wrapBox(12, 0, 0, 0));
+        root.addView(actionRow);
+
+        final TextView st = textMuted("", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
+        root.addView(st, matchBox(16, 0, 16, 8));
 
         final LinearLayout postsCol = listColumn();
         root.addView(scrollWith(postsCol));
-        root.addView(backButton(back));
+
+        root.addView(backButton(back), matchBox(16, 8, 16, 16));
         go(root, back);
 
         final Runnable render = new Runnable() {
@@ -1642,14 +1970,14 @@ public class MainActivity extends Activity {
                 }
                 String loc = str(o, "location");
                 if (loc.length() > 0) {
-                    s += "Location: " + loc + "\n";
+                    s += "📍 " + loc + "\n";
                 }
                 String web = str(o, "website");
                 if (web.length() > 0) {
-                    s += web + "\n";
+                    s += "🔗 " + web + "\n";
                 }
                 if (isVerified(name)) {
-                    s += "Verified account - this is the owner of Chirp.";
+                    s += "\n✓ Verified account — this is the owner of Chirp.";
                 }
                 info.setText(s);
                 String avUrl = str(o, "avatar_url");
@@ -1748,12 +2076,12 @@ public class MainActivity extends Activity {
 
     private void showEditProfile(final JSONObject prof, final Runnable done) {
         LinearLayout l = column();
-        l.addView(text("Edit profile", 24));
-        l.addView(text("Profile photo: use \"Change profile photo\" on your profile. "
-                + "Extra fields (location/website) appear here after the server "
-                + "setup in supabase/README.md.", 13));
-        final EditText dn = field("Display name (up to 40 characters)",
-                InputType.TYPE_CLASS_TEXT);
+        TextView title = text("Edit profile", 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        l.addView(title, matchBox(0, 0, 0, 8));
+        l.addView(textMuted("Profile photo: use \"Change photo\" on your profile.\nExtra fields (location/website) appear after the server setup.", 12), matchBox(0, 0, 0, 20));
+
+        final EditText dn = field("Display name (up to 40 characters)", InputType.TYPE_CLASS_TEXT);
         dn.setText(prof == null ? "" : str(prof, "display_name"));
         dn.setFilters(new InputFilter[] { new InputFilter.LengthFilter(40) });
         final EditText bio = multiline("Bio (up to 200 characters)", 200);
@@ -1768,22 +2096,25 @@ public class MainActivity extends Activity {
         if (hasWeb) {
             web.setText(str(prof, "website"));
         }
-        final TextView st = text("", 13);
-        final Button save = button("Save");
-        Button cancel = button("Cancel");
-        l.addView(dn);
-        l.addView(bio);
+        final TextView st = textMuted("", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
+        final Button save = primaryButton("Save");
+        Button cancel = secondaryButton("Cancel");
+        l.addView(dn, matchBox(0, 0, 0, 10));
+        l.addView(bio, matchBox(0, 0, 0, 10));
         if (hasLoc) {
-            l.addView(loc);
+            l.addView(loc, matchBox(0, 0, 0, 10));
         }
         if (hasWeb) {
-            l.addView(web);
+            l.addView(web, matchBox(0, 0, 0, 10));
         }
         LinearLayout row = rowOf();
         row.addView(save, weighted());
-        row.addView(cancel, weighted());
-        l.addView(row);
-        l.addView(st);
+        row.addView(cancel, wrapBox(12, 0, 0, 0));
+        l.addView(row, matchBox(0, 16, 0, 0));
+        l.addView(st, matchBox(0, 10, 0, 0));
+
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundDrawable(themeBackground());
         sv.addView(l);
@@ -1834,37 +2165,58 @@ public class MainActivity extends Activity {
 
     private void showAccount(final Runnable back) {
         LinearLayout l = column();
-        l.addView(text("Account settings", 24));
+        TextView title = text("Account settings", 22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        l.addView(title, matchBox(0, 0, 0, 8));
+
         TextView who = new TextView(this);
         who.setText(nameText(Api.username, ""));
-        who.setTextSize(18);
+        who.setTextSize(sp(18));
+        who.setTypeface(Typeface.DEFAULT_BOLD);
         who.setTextColor(THEME_TEXT);
-        l.addView(who);
+        who.setGravity(Gravity.CENTER);
+        l.addView(who, matchBox(0, 0, 0, 4));
         if (isVerified(Api.username)) {
-            l.addView(text("Verified owner account.", 13));
+            l.addView(textMuted("Verified owner account.", 13), matchBox(0, 0, 0, 16));
         }
-        l.addView(text("Change password", 16), wrapBox(0, 12, 0, 0));
+
+        // Change password
+        TextView pwTitle = text("Change password", 16);
+        pwTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        pwTitle.setTextColor(THEME_TEXT_ACCENT);
+        l.addView(pwTitle, matchBox(0, 20, 0, 10));
         final EditText newPass = field("New password (min 6 characters)",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         CheckBox showPass = new CheckBox(this);
         showPass.setText("Show password");
-        showPass.setTextColor(THEME_TEXT);
+        showPass.setTextColor(THEME_TEXT_ACCENT);
+        showPass.setTextSize(sp(14));
+        showPass.setPadding(0, dip(8), 0, dip(8));
         showPass.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
                 newPass.setInputType(checked ? InputType.TYPE_CLASS_TEXT
                         : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                newPass.setSelection(newPass.getText().length());
             }
         });
-        final Button changePw = button("Change password");
-        final TextView st = text("", 14);
-        l.addView(newPass);
-        l.addView(showPass);
-        l.addView(changePw);
+        final Button changePw = primaryButton("Change password");
+        final TextView st = textMuted("", 13);
+        st.setGravity(Gravity.CENTER);
+        st.setMinHeight(dip(20));
+        l.addView(newPass, matchBox(0, 0, 0, 10));
+        l.addView(showPass, matchBox(0, 0, 0, 10));
+        l.addView(changePw, matchBox(0, 0, 0, 10));
 
-        l.addView(text("Preferences on this phone", 16), wrapBox(0, 12, 0, 0));
+        // Preferences
+        TextView prefTitle = text("Preferences on this phone", 16);
+        prefTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        prefTitle.setTextColor(THEME_TEXT_ACCENT);
+        l.addView(prefTitle, matchBox(0, 24, 0, 10));
         final CheckBox showViews = new CheckBox(this);
         showViews.setText("Show view counts in feed");
-        showViews.setTextColor(THEME_TEXT);
+        showViews.setTextColor(THEME_TEXT_ACCENT);
+        showViews.setTextSize(sp(14));
+        showViews.setPadding(0, dip(10), 0, dip(10));
         showViews.setChecked(prefShowViews());
         showViews.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -1875,7 +2227,9 @@ public class MainActivity extends Activity {
         });
         final CheckBox compact = new CheckBox(this);
         compact.setText("Compact posts (shorten long posts in feed)");
-        compact.setTextColor(THEME_TEXT);
+        compact.setTextColor(THEME_TEXT_ACCENT);
+        compact.setTextSize(sp(14));
+        compact.setPadding(0, dip(10), 0, dip(10));
         compact.setChecked(prefCompact());
         compact.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -1887,7 +2241,7 @@ public class MainActivity extends Activity {
         l.addView(showViews);
         l.addView(compact);
 
-        Button guestB = button("Guest posting");
+        Button guestB = secondaryButton("Guest posting");
         guestB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Runnable toAccount = new Runnable() {
@@ -1898,17 +2252,18 @@ public class MainActivity extends Activity {
                 showGuestCompose(toAccount);
             }
         });
-        Button logout = button("Log out");
+        Button logout = secondaryButton("Log out");
         logout.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Api.logout();
                 showLogin();
             }
         });
-        l.addView(guestB, wrapBox(0, 12, 0, 0));
-        l.addView(logout);
-        l.addView(backButton(back));
-        l.addView(st);
+        l.addView(guestB, matchBox(0, 24, 0, 10));
+        l.addView(logout, matchBox(0, 10, 0, 10));
+        l.addView(backButton(back), matchBox(0, 10, 0, 0));
+        l.addView(st, matchBox(0, 10, 0, 0));
+
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundDrawable(themeBackground());
         sv.addView(l);
