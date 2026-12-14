@@ -28,7 +28,13 @@ jobs:
         run: |
           gh release create "build-${{ github.run_number }}" out/chirp.apk \
             --title "Chirp build ${{ github.run_number }}" \
-            --notes "Download chirp.apk and install it on the phone."
+            --notes "🐦 Chirp — Twitter-style app for very old Android phones (Android 2.2+), tested on Vodafone Smart 2 (Android 2.3).
+
+Download chirp.apk below and install it on the phone. Internet connection required.
+
+Features: sign up/log in, timeline, posts up to 1000 chars, photo attachments, inline likes, replies, profiles with verified owner badge, search & follow lists, slide-in menu, dedicated compose screen.
+
+Backend: Supabase. Full details in the repo README."
 
       - uses: actions/upload-artifact@v4
         with:
