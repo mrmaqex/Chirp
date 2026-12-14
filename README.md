@@ -162,10 +162,4 @@ The next development stage will focus on expanding account customization, introd
 
 ---
 
-## 📦 Repository
-
-GitHub: https://github.com/mrmaqex/Chirp
-
-**Chirp – Bringing social networking to older Android devices.**
-
-Made with ❤️ for Android.
+Made with help of claude a little and in the future update my friend will make the logo and icon XD
