@@ -154,8 +154,11 @@ public class MainActivity extends Activity {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private int sp(int sp) {
-        return (int) (sp * getResources().getDisplayMetrics().scaledDensity + 0.5f);
+    // TextView.setTextSize() already takes scaled pixels (sp), so this
+    // helper must return the sp value unchanged. (v0.7.1 bug: converting
+    // sp to px here double-scaled every font on non-mdpi screens.)
+    private float sp(int spValue) {
+        return spValue;
     }
 
     private LinearLayout column() {
@@ -624,7 +627,7 @@ public class MainActivity extends Activity {
 
     private String likeLabel(JSONObject p) {
         boolean liked = p.optBoolean("liked_by_me", false);
-        return (liked ? "♥ " : "♡ ") + p.optInt("like_count", 0);
+        return (liked ? "Liked (" : "Like (") + p.optInt("like_count", 0) + ")";
     }
 
     private void relabelLike(Button b, JSONObject p) {
@@ -675,10 +678,10 @@ public class MainActivity extends Activity {
     }
 
     private String statsLine(JSONObject p) {
-        String s = "♥ " + p.optInt("like_count", 0)
-                + "   ⟳ " + p.optInt("reply_count", 0);
+        String s = "Likes " + p.optInt("like_count", 0)
+                + "   Replies " + p.optInt("reply_count", 0);
         if (prefShowViews() && p.has("views")) {
-            s += "   👁 " + p.optLong("views", 0);
+            s += "   Views " + p.optLong("views", 0);
         }
         return s;
     }
@@ -691,9 +694,9 @@ public class MainActivity extends Activity {
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dip(14), dip(14), dip(14), dip(14));
+        card.setPadding(dip(10), dip(10), dip(10), dip(10));
         card.setBackgroundDrawable(cardBackground());
-        card.setLayoutParams(matchBox(0, 0, 0, 8));
+        card.setLayoutParams(matchBox(0, 0, 0, 6));
 
         // Top row: avatar + name/time
         LinearLayout top = rowOf();
@@ -762,7 +765,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        Button replyB = smallButton("⟳ " + p.optInt("reply_count", 0));
+        Button replyB = smallButton("Reply (" + p.optInt("reply_count", 0) + ")");
         replyB.setMinWidth(dip(80));
         replyB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -774,7 +777,7 @@ public class MainActivity extends Activity {
         actions.addView(replyB, wrapBox(12, 0, 0, 0));
 
         if (prefShowViews() && p.has("views")) {
-            TextView vt = textMuted("👁 " + p.optLong("views", 0), 12);
+            TextView vt = textMuted("Views " + p.optLong("views", 0), 12);
             actions.addView(vt, weighted());
         }
 
@@ -806,9 +809,9 @@ public class MainActivity extends Activity {
         String nick = str(g, "nickname");
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dip(14), dip(14), dip(14), dip(14));
+        card.setPadding(dip(10), dip(10), dip(10), dip(10));
         card.setBackgroundDrawable(cardBackground());
-        card.setLayoutParams(matchBox(0, 0, 0, 8));
+        card.setLayoutParams(matchBox(0, 0, 0, 6));
 
         LinearLayout top = rowOf();
         LinearLayout right = new LinearLayout(this);
@@ -1147,7 +1150,7 @@ public class MainActivity extends Activity {
             feedPhotoPreview.setVisibility(View.GONE);
         }
         if (feedPhotoBtn != null) {
-            feedPhotoBtn.setText("📷 Photo");
+            feedPhotoBtn.setText("Photo");
         }
     }
 
@@ -1158,15 +1161,16 @@ public class MainActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dip(12), dip(10), dip(12), dip(10));
+        header.setPadding(dip(12), dip(7), dip(12), dip(7));
         header.setBackgroundColor(0xCC000000); // semi-transparent dark
 
-        TextView title = text("Chirp", 22);
+        TextView title = text("Chirp", 20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(THEME_TEXT);
         title.setLayoutParams(weighted());
 
-        Button refresh = iconButton("↻", 48);
+        Button refresh = iconButton("↻", 44);
+        refresh.setMinHeight(dip(40));
         refresh.setContentDescription("Refresh");
         refresh.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -1174,7 +1178,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        Button menu = iconButton("☰", 48);
+        Button menu = smallButton("Menu");
+        menu.setMinHeight(dip(40));
         menu.setContentDescription("Menu");
         menu.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -1191,7 +1196,7 @@ public class MainActivity extends Activity {
         LinearLayout userBar = new LinearLayout(this);
         userBar.setOrientation(LinearLayout.HORIZONTAL);
         userBar.setGravity(Gravity.CENTER_VERTICAL);
-        userBar.setPadding(dip(16), dip(10), dip(16), dip(10));
+        userBar.setPadding(dip(16), dip(6), dip(16), dip(6));
         userBar.setBackgroundColor(0x88000000);
         TextView signed = textMuted("Signed in as @" + Api.username + (isVerified(Api.username) ? " ✓" : ""), 13);
         signed.setGravity(Gravity.CENTER);
@@ -1203,22 +1208,25 @@ public class MainActivity extends Activity {
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         tabs.setGravity(Gravity.CENTER);
-        tabs.setPadding(dip(16), dip(8), dip(16), dip(8));
+        tabs.setPadding(dip(12), dip(5), dip(12), dip(5));
         final Button allB = new Button(this);
-        allB.setText("All posts");
-        allB.setTextSize(sp(14));
+        allB.setText("All");
+        allB.setTextSize(sp(12));
+        allB.setSingleLine(true);
         allB.setBackgroundDrawable(null);
-        allB.setPadding(dip(16), dip(8), dip(16), dip(8));
+        allB.setPadding(dip(12), dip(6), dip(12), dip(6));
         final Button follB = new Button(this);
         follB.setText("Following");
-        follB.setTextSize(sp(14));
+        follB.setTextSize(sp(12));
+        follB.setSingleLine(true);
         follB.setBackgroundDrawable(null);
-        follB.setPadding(dip(16), dip(8), dip(16), dip(8));
+        follB.setPadding(dip(12), dip(6), dip(12), dip(6));
         final Button guestB = new Button(this);
         guestB.setText("Guests");
-        guestB.setTextSize(sp(14));
+        guestB.setTextSize(sp(12));
+        guestB.setSingleLine(true);
         guestB.setBackgroundDrawable(null);
-        guestB.setPadding(dip(16), dip(8), dip(16), dip(8));
+        guestB.setPadding(dip(12), dip(6), dip(12), dip(6));
         final Button[] tabArr = new Button[] { allB, follB, guestB };
         allB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -1242,19 +1250,20 @@ public class MainActivity extends Activity {
             }
         });
         tabs.addView(allB);
-        tabs.addView(follB, wrapBox(16, 0, 0, 0));
-        tabs.addView(guestB, wrapBox(16, 0, 0, 0));
+        tabs.addView(follB, wrapBox(8, 0, 0, 0));
+        tabs.addView(guestB, wrapBox(8, 0, 0, 0));
         setTabStyles(tabArr, feedTab);
         root.addView(tabs);
 
         // Compose bar
         LinearLayout compose = new LinearLayout(this);
         compose.setOrientation(LinearLayout.VERTICAL);
-        compose.setPadding(dip(16), dip(12), dip(16), dip(12));
+        compose.setPadding(dip(12), dip(8), dip(12), dip(8));
         compose.setBackgroundColor(0x88000000);
 
-        final EditText box = multiline("What's happening? (up to 1000 characters)", 1000);
-        box.setMinHeight(dip(80));
+        final EditText box = multiline("What's happening?", 1000);
+        box.setMinLines(2);
+        box.setMinHeight(dip(56));
 
         feedPhotoPreview = new ImageView(this);
         feedPhotoPreview.setAdjustViewBounds(true);
@@ -1267,7 +1276,7 @@ public class MainActivity extends Activity {
         feedPhotoPreview.setBackgroundDrawable(pvBg);
         feedPhotoPreview.setPadding(dip(4), dip(4), dip(4), dip(4));
 
-        feedPhotoBtn = secondaryButton("📷 Photo");
+        feedPhotoBtn = secondaryButton("Photo");
         feedPhotoBtn.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dip(40)));
         final Button postBtn = primaryButton("Post");
@@ -1276,11 +1285,12 @@ public class MainActivity extends Activity {
         feedStatus.setMinHeight(dip(20));
 
         compose.addView(box);
-        LinearLayout previewRow = rowOf();
-        previewRow.addView(feedPhotoPreview, new LinearLayout.LayoutParams(dip(80), dip(80)));
-        previewRow.addView(feedPhotoBtn, wrapBox(10, 0, 0, 0));
-        compose.addView(previewRow, wrapBox(0, 8, 0, 0));
-        compose.addView(postBtn, wrapBox(0, 10, 0, 0));
+        compose.addView(feedPhotoPreview, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dip(64)));
+        LinearLayout btnRow = rowOf();
+        btnRow.addView(feedPhotoBtn, wrapBox(0, 0, 0, 0));
+        btnRow.addView(postBtn, weighted());
+        compose.addView(btnRow, wrapBox(0, 8, 0, 0));
         compose.addView(feedStatus);
         root.addView(compose);
 
@@ -1304,7 +1314,7 @@ public class MainActivity extends Activity {
                             feedPhotoPreview.setVisibility(View.VISIBLE);
                         }
                         if (feedPhotoBtn != null) {
-                            feedPhotoBtn.setText("✕ Remove photo");
+                            feedPhotoBtn.setText("Remove photo");
                         }
                     }
                 });
@@ -1682,7 +1692,8 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        Button backBtn = iconButton("←", 44);
+        Button backBtn = smallButton("Back");
+        backBtn.setMinHeight(dip(40));
         backBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (back != null) {
@@ -1970,11 +1981,11 @@ public class MainActivity extends Activity {
                 }
                 String loc = str(o, "location");
                 if (loc.length() > 0) {
-                    s += "📍 " + loc + "\n";
+                    s += "Location: " + loc + "\n";
                 }
                 String web = str(o, "website");
                 if (web.length() > 0) {
-                    s += "🔗 " + web + "\n";
+                    s += "Web: " + web + "\n";
                 }
                 if (isVerified(name)) {
                     s += "\n✓ Verified account — this is the owner of Chirp.";
