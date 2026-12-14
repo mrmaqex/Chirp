@@ -1,165 +1,137 @@
 # Chirp
-# 🐦 Chirp
 
-### A Twitter-inspired social networking app built for Android.
+![version](https://img.shields.io/badge/version-0.7.4-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
 
-Chirp is a lightweight social networking application inspired by Twitter (now X). It brings the classic social media experience to Android devices, with a focus on simplicity, lightweight performance and compatibility with older phones.
+**A Twitter-style social app built for very old Android phones.**
+Modern social features — accounts, posts, likes, replies, photos,
+profiles and follows — running on devices from the Android 2.2 era,
+with a purple-blue theme.
 
-Chirp allows users to create accounts, share their thoughts, interact with other users, follow people and build their own profiles. The goal is to create a simple social platform that provides the essential features of a modern social network without requiring powerful hardware or a recent Android version.
+> Created by **@mrmaqex_founder** (verified owner account — look for
+> the blue checkmark in the app).
+>
+> Tested on real hardware: **Vodafone Smart 2 / Samsung Galaxy Prevail
+> (Android 2.3)**.
 
-Unlike many modern social media applications, Chirp is specifically designed with older Android devices in mind. It aims to bring social networking back to devices that are no longer supported by most modern applications.
+## Screenshots
 
-**Chirp has been successfully tested on the Vodafone Smart 2, with all currently implemented features working.**
+<p align="center">
+  <img src="screenshots/profile.jpg" width="300" alt="Chirp profile on a Vodafone Smart 2 (Android 2.3) — @mrmaqex_founder with verified badge">
+</p>
 
----
+<p align="center"><i>Running on real hardware: Vodafone Smart 2, Android 2.3.</i></p>
 
-## Current Features
+## Features (v0.7.4)
 
-The following features are already implemented and tested.
+- **Accounts** — sign up / log in with username *or* email, show/hide
+  password, forgot-password email, change password in settings
+- **Timeline** — All posts / Following / Guests tabs, correct relative
+  times (*just now · 1 minute ago · 1 hour ago · 1 day ago · date*),
+  view counts
+- **Posts** — up to 1000 characters, **♥ inline like** right in the
+  feed (no need to open the post), replies, delete your own posts,
+  **photo attachments** shown in feed and post view
+- **Profiles** — avatar photo upload, display name, bio, location and
+  website editing, follower/following/post counts, verified owner badge
+- **People** — search users, discover people to follow,
+  follow/unfollow, full **Following** and **Followers** lists
+- **Navigation** — slide-in menu from the right edge (or Menu button),
+  and a dedicated clean compose screen (tap **Post something** in the
+  feed) with live character counter and photo picker
+- **Guest posting (IRC-style)** — guest compose screen is in the app;
+  server enablement (SQL + Edge Function in `supabase/`) is planned
+  for a future update
+- **Built for tiny screens** — every screen scrolls as one page,
+  44–48dp touch targets, text-only labels (no emoji glyphs that old
+  phone fonts are missing)
 
-### Accounts and Authentication
-- [x] Create a new account
-- [x] Log in using a username
-- [x] Log in using an email address
-- [x] Password-based authentication
-- [x] Save login sessions
-- [x] Automatic session refreshing
-- [x] Log out of your account
+## Download & install
 
-### Posts and Timeline
-- [x] Create and publish posts
-- [x] View the latest posts
-- [x] Refresh the timeline
-- [x] Display usernames and timestamps
-- [x] Display like and reply counts
-- [x] Delete your own posts
-- [x] Support posts up to 1000 characters
+1. Go to [Releases](../../releases) and download `chirp.apk` from the
+   latest build.
+2. On the phone, allow installs from unknown sources
+   (old Android: *Settings → Applications → Unknown sources*).
+3. Open the APK and install. An internet connection is required —
+   Chirp talks to its Supabase backend.
 
-### Social Interactions
-- [x] Like posts
-- [x] Unlike posts
-- [x] Reply to posts
-- [x] View replies
-- [x] Display reply counts
-- [x] Display like counts
+The same APK is produced by every GitHub Actions build
+(`build-<number>` releases are created automatically on each push).
 
-### Profiles and Following
-- [x] View user profiles
-- [x] Edit your display name
-- [x] Edit your profile biography
-- [x] Follow other users
-- [x] Unfollow users
-- [x] View follower counts
-- [x] View following counts
-- [x] View the number of posts published by a user
-- [x] View posts from individual profiles
-- [x] See whether you already follow someone
+## Build from source
 
----
+```sh
+bash app.sh        # builds + signs out/chirp.apk
+# bash build.sh    # identical file, same result
+```
 
-## Next Update – Planned Features
+Needs an Android SDK (build-tools + a platform `android.jar`),
+`javac`, `curl` and `zip`. The script downloads BouncyCastle,
+compiles with `--min-api 8` and produces a v1-signed APK
+(dev keystore `build/chirp.jks`, password `android`).
 
-The next update will focus on expanding account customization and adding more essential social networking features.
+On GitHub, Actions runs `bash app.sh` and publishes the APK —
+that's how the release builds above are made.
 
-### More Account Customization
-- [ ] Profile pictures
-- [ ] More profile customization options
-- [ ] Improved profile editing
-- [ ] Additional account settings
-- [ ] More control over personal account information
+## How it works
 
-### Account Improvements
-- [ ] Improved account management
-- [ ] More account preferences
-- [ ] Better login and registration experience
-- [ ] Improved password and account settings
+```
+src/app/chirp/old/
+├── MainActivity.java   all screens & UI (feed, post, profile, people, account)
+├── Api.java            accounts, posts, likes, follows, profiles, photos, guests
+└── Http.java           HTTPS to Supabase via BouncyCastle TLS
+```
 
-### More Basic Social Features
-- [ ] Search for other users
-- [ ] Improved user discovery
-- [ ] More timeline options
-- [ ] Better post interactions
-- [ ] Additional social networking functionality
+- Package `app.chirp.old`, minSdk **8**, targetSdk **10** (by design,
+  so it installs on Android 2.2+).
+- Old Android TLS stacks cannot talk to modern Supabase, so `Http.java`
+  bundles **BouncyCastle TLS** and repackages it for min-api 8.
+- `Api.java` uses Supabase Auth (`chirp-auth` Edge Function for
+  username/email signup-login, token refresh, password reset/change)
+  and the REST API (`post_feed`, `posts`, `likes`, `follows`,
+  `profiles`, `profile_stats`).
 
-### General Improvements
-- [ ] Improved user interface
-- [ ] Better navigation
-- [ ] Improved error messages
-- [ ] Performance optimizations
-- [ ] General bug fixes
+### ⚠️ `app.sh` embeds copies of the sources
 
-*Features listed above are planned and are not yet available in the current version.*
+`app.sh`/`build.sh` carry the Java files inside shell heredocs (one
+file in → APK out, which is how GitHub builds it). **Never edit the
+copies inside `app.sh` by hand.** The workflow is:
 
----
+```sh
+# 1. edit files in src/
+# 2. regenerate the build scripts:
+python3 tools/make_app_sh.py
+# 3. commit app.sh + build.sh together with the .java changes
+```
 
-##  Device Compatibility
+## Backend (Supabase)
 
-Chirp is designed to support older Android devices.
+The client talks to an existing Supabase project (host + anon key in
+`Http.java`). Server pieces that live in the Supabase dashboard:
+tables `posts`, `likes`, `follows`, `profiles`, views `post_feed` /
+`profile_stats`, RLS policies, and the `chirp-auth` Edge Function.
 
-### Successfully tested devices
+Optional v0.7 server features (profile pictures, photo posts, view
+counts, guest posting) are prepared in [`supabase/`](supabase/) —
+see [supabase/README.md](supabase/README.md) for the paste-in setup.
+The app degrades gracefully without them (initial-letter avatars,
+text-only posts).
 
-| Device | Status |
-|---|---|
-| Vodafone Smart 2 | Tested successfully |
+## Project layout
 
-All currently implemented features have been tested on the Vodafone Smart 2, including account registration, login, posting, likes, replies, profiles and following.
+```
+app.sh / build.sh        self-contained build scripts (generated)
+src/app/chirp/old/       Android sources (Http / Api / MainActivity)
+supabase/                optional server setup (SQL + chirp-guest function)
+tools/make_app_sh.py     regenerates app.sh/build.sh from src/
+ROADMAP.md               feature roadmap (planned vs done)
+.github/workflows/       GitHub Actions: build APK + publish release
+```
 
-### Android Requirements
+## Roadmap
 
-- Minimum Android version: Android 2.2 (Froyo)
-- Minimum SDK: API 8
-- Target SDK: API 10
-
-Compatibility with additional devices is still being explored.
-
----
-
-## Technology and Development
-
-Chirp is developed using lightweight Android technologies.
-
-| Technology | Purpose |
-|---|---|
-| Java | Application development |
-| Android SDK | Android platform |
-| Supabase | Backend services |
-| Supabase REST API | Database communication |
-| Bouncy Castle | TLS networking |
-| AAPT2 | Android packaging |
-| D8 | DEX compilation |
-
-### Backend
-
-Chirp uses Supabase to handle authentication and social networking data.
-
-The application communicates with its backend to manage accounts, posts, likes, replies, profiles and following relationships.
-
-### Application Architecture
-
-Chirp currently uses a lightweight Java-based Android application structure, with its screens and interface built programmatically rather than relying on large UI frameworks.
+See [ROADMAP.md](ROADMAP.md). Next up: enable guest posting on the
+server, then polish and bug-fixes from real-device testing.
 
 ---
 
-##  Development Status
-
-Chirp is currently under active development.
-
-The current version already includes the essential foundations of a Twitter-style social networking application. Account creation, authentication, posting, likes, replies, profiles and following have all been tested successfully on real hardware.
-
-The next development stage will focus on expanding account customization, introducing additional basic social features and improving the overall user experience.
-
-**Security notice:** The current TLS implementation is still marked as test-only and does not verify server certificates. Proper certificate verification is an important planned improvement. Avoid using passwords that you use for other accounts until this is fixed.
-
----
-
-## 🗺️ Project Roadmap
-
-| Version | Focus |
-|---|---|
-| 0.5 | Core social networking features |
-| 0.6 | Account customization and additional basic features |
-| Future releases | More social features, improvements and refinements |
-
----
-
-Made with help of claude a little and in the future update my friend will make the logo and icon XD
+*Chirp — Twitter, for the phones everyone else forgot.*
