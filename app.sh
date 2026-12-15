@@ -6518,7 +6518,7 @@ ls -l assets || true
 "$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" -A assets \
   --manifest AndroidManifest.xml \
   --min-sdk-version 8 --target-sdk-version 10 \
-  --version-code 12 --version-name 0.8 beta test
+  --version-code 12 --version-name "0.8 beta test"
 
 CP="libs/bcprov.jar:libs/bctls.jar:libs/bcutil.jar"
 javac -source 8 -target 8 -Xlint:-options \
