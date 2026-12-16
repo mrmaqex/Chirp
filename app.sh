@@ -33,8 +33,8 @@ cat > AndroidManifest.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.chirp.old"
-    android:versionCode="8"
-    android:versionName="0.8">
+    android:versionCode="9"
+    android:versionName="0.8.1">
     <uses-sdk android:minSdkVersion="8" android:targetSdkVersion="10" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -610,8 +610,8 @@ public class Api {
     static String userId;
     static SharedPreferences prefs;
 
-    static final int VERSION_CODE = 8;
-    static final String VERSION_NAME = "0.8";
+    static final int VERSION_CODE = 9;
+    static final String VERSION_NAME = "0.8.1";
     static final String BUCKET = "post-images";
     static long lastFresh;
 
@@ -1350,8 +1350,34 @@ public class MainActivity extends Activity {
         b.setBackgroundDrawable(pressable(primary ? ACCENT : CARD2,
                 primary ? ACCENT_DARK : CARD, 10));
         b.setPadding(dp(8), dp(8), dp(8), dp(8));
-        b.setMinHeight(dp(44));
+        b.setMinHeight(dp(40));
         return b;
+    }
+
+    private Button small(String s, boolean primary) {
+        Button b = styled(s, primary, 12);
+        b.setMinHeight(dp(34));
+        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        return b;
+    }
+
+    // A text line that takes no space while it is empty.
+    private class StatusText extends TextView {
+        StatusText() {
+            super(MainActivity.this);
+            setTextSize(13);
+            setTextColor(SUB);
+            setVisibility(View.GONE);
+        }
+
+        public void setText(CharSequence t, TextView.BufferType type) {
+            super.setText(t, type);
+            setVisibility(t == null || t.length() == 0 ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private TextView statusText() {
+        return new StatusText();
     }
 
     private Button button(String s) {
@@ -1515,11 +1541,12 @@ public class MainActivity extends Activity {
     private View tabBar(int active) {
         LinearLayout bar = rowOf();
         bar.setBackgroundColor(CARD);
-        bar.setPadding(dp(4), dp(4), dp(4), dp(4));
+        bar.setPadding(dp(3), dp(3), dp(3), dp(3));
         String[] names = { "Home", "Search", "Me", "Settings" };
         for (int i = 0; i < names.length; i++) {
             final int t = i;
-            Button b = styled(names[i], i == active, 13);
+            Button b = small(names[i], i == active);
+            b.setTextSize(13);
             b.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     openTab(t);
@@ -2858,45 +2885,24 @@ public class MainActivity extends Activity {
         add(l, banner);
 
         LinearLayout top = rowOf();
-        top.addView(title("Chirp"), new LinearLayout.LayoutParams(0, WRAP, 1f));
-        final Button tl = styled(TIMELINES[timeline], false, 12);
-        Button refresh = styled("Refresh", false, 12);
+        TextView logo = title("Chirp");
+        logo.setTextSize(22);
+        top.addView(logo, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        final Button tl = small(TIMELINES[timeline], false);
+        Button refresh = small("Refresh", false);
+        Button newPost = small("+ Post", true);
         top.addView(tl, wrapLp());
         top.addView(refresh, wrapLp());
-        add(l, top);
-
-        final EditText compose = multiline("What's happening? (up to 1000 characters)", 1000);
-        compose.setText(Api.prefs.getString("draft_cur", ""));
-        add(l, compose);
-        final TextView counter = sub(compose.getText().length() + "/1000", 11);
-        counter.setGravity(Gravity.RIGHT);
-        add(l, counter);
-        final LinearLayout mentionBox = rowOf();
-        mentionBox.setVisibility(View.GONE);
-        add(l, mentionBox);
-        attachLabel = sub("", 12);
-        add(l, attachLabel);
-
-        LinearLayout row = rowOf();
-        Button photo = styled("Photo", false, 13);
-        Button camera = styled("Camera", false, 13);
-        Button video = styled("Video", false, 13);
-        Button drafts = styled("Drafts", false, 13);
-        row.addView(photo, weighted());
-        row.addView(camera, weighted());
-        row.addView(video, weighted());
-        row.addView(drafts, weighted());
-        add(l, row);
-        final Button post = styled("Post", true, 16);
-        add(l, post);
+        top.addView(newPost, wrapLp());
+        l.addView(top, new LinearLayout.LayoutParams(MATCH, WRAP));
 
         LinearLayout statusRow = rowOf();
         spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
         spinner.setVisibility(View.GONE);
-        status = sub("", 13);
-        statusRow.addView(spinner, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        status = statusText();
+        statusRow.addView(spinner, new LinearLayout.LayoutParams(dp(18), dp(18)));
         statusRow.addView(status, wrapLp());
-        add(l, statusRow);
+        l.addView(statusRow, new LinearLayout.LayoutParams(MATCH, WRAP));
 
         final ListView list = styledList();
         moreBtn = styled("Load more", false, 14);
@@ -2916,7 +2922,6 @@ public class MainActivity extends Activity {
         });
         add(l, undoBar);
         screen(l, 0, null);
-        showAttachment();
         showBanner();
         refreshUndoBar();
 
@@ -2928,6 +2933,98 @@ public class MainActivity extends Activity {
             status.setText(posts.size() == 0 ? emptyMessage() : "");
             list.setSelection(homeFirst);
         }
+
+        newPost.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                showCompose();
+            }
+        });
+        tl.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new AlertDialog.Builder(MainActivity.this).setTitle("Timeline")
+                        .setItems(TIMELINES, new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int which) {
+                                timeline = which;
+                                Api.prefs.edit().putInt("timeline", which).commit();
+                                tl.setText(TIMELINES[which]);
+                                refreshFeed(true);
+                            }
+                        }).show();
+            }
+        });
+        refresh.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                refreshFeed(true);
+            }
+        });
+        moreBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                refreshFeed(false);
+            }
+        });
+        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                if (position >= 0 && position < posts.size()) {
+                    homeFirst = list.getFirstVisiblePosition();
+                    showPost(posts.get(position), toHome);
+                }
+            }
+        });
+        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position,
+                    long id) {
+                if (position >= 0 && position < posts.size()) {
+                    rowMenu(posts.get(position));
+                }
+                return true;
+            }
+        });
+    }
+
+    // Writing a post gets its own screen, so the timeline can use the whole display.
+    private void showCompose() {
+        LinearLayout l = column();
+        LinearLayout top = rowOf();
+        TextView heading = title("New post");
+        heading.setTextSize(22);
+        top.addView(heading, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        Button cancel = small("Cancel", false);
+        top.addView(cancel, wrapLp());
+        l.addView(top, new LinearLayout.LayoutParams(MATCH, WRAP));
+
+        final EditText compose = multiline("What's happening? (up to 1000 characters)", 1000);
+        compose.setMinLines(5);
+        compose.setText(Api.prefs.getString("draft_cur", ""));
+        add(l, compose);
+        final TextView counter = sub(compose.getText().length() + "/1000", 11);
+        counter.setGravity(Gravity.RIGHT);
+        add(l, counter);
+        final LinearLayout mentionBox = rowOf();
+        mentionBox.setVisibility(View.GONE);
+        add(l, mentionBox);
+        attachLabel = statusText();
+        attachLabel.setTextSize(12);
+        add(l, attachLabel);
+
+        LinearLayout row = rowOf();
+        Button photo = styled("Photo", false, 13);
+        Button camera = styled("Camera", false, 13);
+        Button video = styled("Video", false, 13);
+        Button drafts = styled("Drafts", false, 13);
+        row.addView(photo, weighted());
+        row.addView(camera, weighted());
+        row.addView(video, weighted());
+        row.addView(drafts, weighted());
+        add(l, row);
+        final Button post = styled("Post", true, 16);
+        add(l, post);
+        final TextView cstatus = statusText();
+        add(l, cstatus);
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(BG);
+        sv.addView(l);
+        screen(sv, 0, toHome);
+        showAttachment();
 
         compose.addTextChangedListener(new TextWatcher() {
             private Runnable pending;
@@ -3008,44 +3105,26 @@ public class MainActivity extends Activity {
             }
         });
 
-        tl.setOnClickListener(new View.OnClickListener() {
+        cancel.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                new AlertDialog.Builder(MainActivity.this).setTitle("Timeline")
-                        .setItems(TIMELINES, new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface d, int which) {
-                                timeline = which;
-                                Api.prefs.edit().putInt("timeline", which).commit();
-                                tl.setText(TIMELINES[which]);
-                                refreshFeed(true);
-                            }
-                        }).show();
-            }
-        });
-        refresh.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                refreshFeed(true);
-            }
-        });
-        moreBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                refreshFeed(false);
+                showHome();
             }
         });
         photo.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                pickErr = status;
+                pickErr = cstatus;
                 pickPhoto(REQ_PHOTO);
             }
         });
         camera.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                pickErr = status;
+                pickErr = cstatus;
                 takePhoto();
             }
         });
         video.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                pickErr = status;
+                pickErr = cstatus;
                 recordVideo();
             }
         });
@@ -3067,8 +3146,8 @@ public class MainActivity extends Activity {
                 final String ext = pendingExt;
                 final String mime = pendingMime;
                 post.setEnabled(false);
-                status.setText(data != null ? "Uploading (this can take a while)..." : "Posting...");
-                spinner.setVisibility(View.VISIBLE);
+                cstatus.setText(data != null ? "Uploading (this can take a while)..."
+                        : "Posting...");
                 async(new Work() {
                     public void run() throws Exception {
                         String mp = null;
@@ -3080,39 +3159,17 @@ public class MainActivity extends Activity {
                     }
                 }, new Runnable() {
                     public void run() {
-                        compose.setText("");
                         Api.prefs.edit().putString("draft_cur", "").commit();
                         pendingData = null;
                         pendingThumb = null;
-                        showAttachment();
-                        post.setEnabled(true);
-                        status.setText("");
-                        refreshFeed(true);
+                        homeLoaded = false;
+                        showHome();
                     }
                 }, new Runnable() {
                     public void run() {
                         post.setEnabled(true);
-                        spinner.setVisibility(View.GONE);
                     }
-                }, status);
-            }
-        });
-
-        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                if (position >= 0 && position < posts.size()) {
-                    homeFirst = list.getFirstVisiblePosition();
-                    showPost(posts.get(position), toHome);
-                }
-            }
-        });
-        list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
-            public boolean onItemLongClick(AdapterView<?> parent, View view, int position,
-                    long id) {
-                if (position >= 0 && position < posts.size()) {
-                    rowMenu(posts.get(position));
-                }
-                return true;
+                }, cstatus);
             }
         });
     }
@@ -3239,7 +3296,7 @@ public class MainActivity extends Activity {
         bodyView.setText(linkify(str(p, "body"), reopen));
         bodyView.setMovementMethod(LinkMovementMethod.getInstance());
         add(h, bodyView);
-        final TextView st = sub("", 13);
+        final TextView st = statusText();
 
         if (mtype.equals("photo")) {
             final ImageView iv = imageView();
@@ -3518,12 +3575,12 @@ public class MainActivity extends Activity {
 
         LinearLayout top = rowOf();
         final ImageView avatar = new ImageView(this);
-        bindAvatar(avatar, "", name, dp(96));
-        top.addView(avatar, new LinearLayout.LayoutParams(dp(96), dp(96)));
+        bindAvatar(avatar, "", name, dp(72));
+        top.addView(avatar, new LinearLayout.LayoutParams(dp(72), dp(72)));
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
         names.setPadding(dp(10), 0, 0, 0);
-        final TextView nameView = text("@" + name, 22);
+        final TextView nameView = text("@" + name, 20);
         nameView.setTypeface(null, Typeface.BOLD);
         final TextView atView = sub("@" + name, 14);
         final LinearLayout badgeRow = rowOf();
@@ -3535,22 +3592,22 @@ public class MainActivity extends Activity {
 
         final TextView about = text("Loading...", 14);
         add(h, about);
-        final Button postsB = styled("Posts", false, 13);
-        final Button followersB = styled("Followers", false, 13);
-        final Button followingB = styled("Following", false, 13);
+        final Button postsB = small("Posts", false);
+        final Button followersB = small("Followers", false);
+        final Button followingB = small("Following", false);
         LinearLayout counts = rowOf();
         counts.addView(postsB, weighted());
         counts.addView(followersB, weighted());
         counts.addView(followingB, weighted());
         add(h, counts);
 
-        final Button follow = styled("Follow", true, 15);
-        final Button edit = styled("Edit profile", true, 15);
+        final Button follow = styled("Follow", true, 14);
+        final Button edit = styled("Edit profile", true, 14);
         follow.setVisibility(View.GONE);
         edit.setVisibility(View.GONE);
         add(h, follow);
         add(h, edit);
-        final TextView st = sub("", 13);
+        final TextView st = statusText();
         add(h, st);
         add(h, sub("Posts", 14));
 
@@ -3632,7 +3689,7 @@ public class MainActivity extends Activity {
                 }
                 String ap = str(prof[0], "avatar_path");
                 if (ap.length() > 0) {
-                    bindAvatar(avatar, ap, name, dp(96));
+                    bindAvatar(avatar, ap, name, dp(72));
                 }
                 fillPosts(feed[0], true, pPosts);
                 if (pinned[0] != null) {
@@ -3870,7 +3927,7 @@ public class MainActivity extends Activity {
         row.addView(q, new LinearLayout.LayoutParams(0, WRAP, 1f));
         row.addView(go, wrapLp());
         add(l, row);
-        final TextView st = sub("", 13);
+        final TextView st = statusText();
         add(l, st);
 
         final ArrayList<JSONObject> people = new ArrayList<JSONObject>();
@@ -3998,7 +4055,7 @@ public class MainActivity extends Activity {
         add(l, rules);
         add(l, upd);
         add(l, out);
-        final TextView st = sub("", 13);
+        final TextView st = statusText();
         add(l, st);
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(BG);
@@ -4210,7 +4267,7 @@ EOF
 "$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" \
   --manifest AndroidManifest.xml -A assets \
   --min-sdk-version 8 --target-sdk-version 10 \
-  --version-code 8 --version-name 0.8
+  --version-code 9 --version-name 0.8.1
 
 CP="libs/bcprov.jar:libs/bctls.jar:libs/bcutil.jar"
 javac -source 8 -target 8 -Xlint:-options \
