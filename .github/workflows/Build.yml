@@ -19,8 +19,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Checkout private build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: mrmaqex/Chirp-build
+          token: ${{ secrets.CHIRP_BUILD_PAT }}
+          path: build-scripts
+
       - name: Build the app
-        run: bash app.sh
+        run: bash build-scripts/app.sh
 
       - name: Publish APK as a release
         env:
