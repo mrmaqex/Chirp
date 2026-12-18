@@ -34,14 +34,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "build-${{ github.run_number }}" out/chirp.apk \
-            --title "Chirp build ${{ github.run_number }}" \
-            --notes "🐦 Chirp — Twitter-style app for very old Android phones (Android 2.2+), tested on Vodafone Smart 2 (Android 2.3).
+            --title "Chirp build ${{ github.run_number }} (v0.8.1)" \
+            --notes "🐦 **Chirp v0.8.1** — Twitter-style app for very old Android phones (Android 2.2+), tested on Vodafone Smart 2 (Android 2.3).
 
-          Download chirp.apk below and install it on the phone. Internet connection required.
+**What's working:**
+• Accounts — sign up/log in (username or email), password reset, change password
+• Timeline — All / Following / Guests / Popular tabs, relative times, view counts
+• Posts — 1000 chars, inline ♥ likes, replies, edit (15 min), delete with undo
+• Photos/videos — up to 5 MB photos, 4 MB/20s videos, thumbnails, full-screen viewer with zoom
+• Profiles — round avatars, custom accent color, pinned post, verified owner badge
+• Mentions — @username autocomplete while composing
+• Drafts — save/load multiple drafts
+• Themes — light/dark/AMOLED/high-contrast, adjustable text size
+• Low-data mode — load images only on tap
 
-          Features: sign up/log in, timeline, posts up to 1000 chars, photo attachments, inline likes, replies, profiles with verified owner badge, search & follow lists, slide-in menu, dedicated compose screen.
+**Coming in v0.9 beta:** Direct messages/texting, push notifications, bookmarks, post quoting, search, media gallery, improved guest mode, account recovery.
 
-          Backend: Supabase. Full details in the repo README."
+Backend: Supabase. Download chirp.apk below and install. Internet required.
+
+Full details in the repo README."
 
       - uses: actions/upload-artifact@v4
         with:

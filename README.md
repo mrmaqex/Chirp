@@ -1,6 +1,6 @@
 # Chirp
 
-![version](https://img.shields.io/badge/version-0.7.4-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
+![version](https://img.shields.io/badge/version-0.8.1-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
 
 **A Twitter-style social app built for very old Android phones.**
 Modern social features — accounts, posts, likes, replies, photos,
@@ -21,29 +21,33 @@ with a purple-blue theme.
 
 <p align="center"><i>Running on real hardware: Vodafone Smart 2, Android 2.3.</i></p>
 
-## Features (v0.7.4)
+## What's working (v0.8.1)
 
-- **Accounts** — sign up / log in with username *or* email, show/hide
-  password, forgot-password email, change password in settings
-- **Timeline** — All posts / Following / Guests tabs, correct relative
-  times (*just now · 1 minute ago · 1 hour ago · 1 day ago · date*),
-  view counts
-- **Posts** — up to 1000 characters, **♥ inline like** right in the
-  feed (no need to open the post), replies, delete your own posts,
-  **photo attachments** shown in feed and post view
-- **Profiles** — avatar photo upload, display name, bio, location and
-  website editing, follower/following/post counts, verified owner badge
-- **People** — search users, discover people to follow,
-  follow/unfollow, full **Following** and **Followers** lists
-- **Navigation** — slide-in menu from the right edge (or Menu button),
-  and a dedicated clean compose screen (tap **Post something** in the
-  feed) with live character counter and photo picker
-- **Guest posting (IRC-style)** — guest compose screen is in the app;
-  server enablement (SQL + Edge Function in `supabase/`) is planned
-  for a future update
-- **Built for tiny screens** — every screen scrolls as one page,
-  44–48dp touch targets, text-only labels (no emoji glyphs that old
-  phone fonts are missing)
+- **Accounts** — sign up / log in with username *or* email, show/hide password, forgot-password email, change password in settings
+- **Timeline** — All posts / Following / Guests / Popular tabs, correct relative times (*just now · 1 minute ago · 1 hour ago · 1 day ago · date*), view counts
+- **Posts** — up to 1000 characters, **♥ inline like** right in the feed, replies, delete your own posts with 5-second undo, **edit posts** (within 15 min), **photo attachments** (up to 5 MB, thumbnails in feed), **video attachments** (up to 4 MB, 20s)
+- **Profiles** — round avatar photo upload, display name, bio, location and website editing, follower/following/post counts, verified owner badge, **custom profile accent color**, **pinned post**
+- **People** — search users, discover people to follow, follow/unfollow, full **Following** and **Followers** lists
+- **Mentions** — type `@` to search and insert usernames while composing
+- **Drafts** — save multiple drafts, load them later from the compose screen
+- **Photos** — full-screen photo viewer with zoom + save button, EXIF orientation handling
+- **Themes** — light / dark / AMOLED / high-contrast, adjustable text size
+- **Low-data mode** — load images only when tapped
+- **Navigation** — slide-in menu from the right edge (or Menu button), dedicated clean compose screen with live character counter, photo/video/camera buttons
+- **Guest posting (IRC-style)** — guest compose screen is in the app; server enablement (SQL + Edge Function in `supabase/`) is planned for a future update
+- **Built for tiny screens** — every screen scrolls as one page, 44–48dp touch targets, text-only labels (no emoji glyphs that old phone fonts are missing)
+- **Certificate pinning** — bundles modern root CAs so old Android TLS stacks can reach Supabase
+
+## Coming in v0.9 beta
+
+- **Direct messages / texting** — private conversations between users
+- **Push notifications** — real-time alerts for likes, replies, follows, DMs
+- **Bookmarks** — save posts to read later
+- **Post quoting / reposts** — share with commentary
+- **Search posts** — full-text search across the timeline
+- **Media gallery** — grid view of all photos/videos on a profile
+- **Improved guest mode** — full server-side support via `chirp-guest` Edge Function
+- **Account recovery** — password reset via contact email
 
 ## Download & install
 
@@ -110,7 +114,6 @@ app.sh / build.sh        self-contained build scripts (generated)
 src/app/chirp/old/       Android sources (Http / Api / MainActivity)
 supabase/                optional server setup (SQL + chirp-guest function)
 tools/make_app_sh.py     regenerates app.sh/build.sh from src/
-ROADMAP.md               feature roadmap (planned vs done)
 .github/workflows/       GitHub Actions: build APK + publish release
 ```
 
