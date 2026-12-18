@@ -1533,6 +1533,14 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BG);
+        // Bottom padding so the tab bar isn't hidden by the navigation bar
+        // on modern phones (Realme GT 8 Pro etc.) running with old targetSdk.
+        int nav = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+        if (nav > 0) {
+            root.setPadding(0, 0, 0, getResources().getDimensionPixelSize(nav));
+        } else {
+            root.setPadding(0, 0, 0, dp(20));
+        }
         root.addView(content, new LinearLayout.LayoutParams(MATCH, 0, 1f));
         root.addView(tabBar(tab), new LinearLayout.LayoutParams(MATCH, WRAP));
         go(root, back);
