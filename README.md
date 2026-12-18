@@ -42,12 +42,7 @@ with a purple-blue theme.
 
 - **Direct messages / texting** — private conversations between users
 - **Push notifications** — real-time alerts for likes, replies, follows, DMs
-- **Bookmarks** — save posts to read later
-- **Post quoting / reposts** — share with commentary
-- **Search posts** — full-text search across the timeline
-- **Media gallery** — grid view of all photos/videos on a profile
-- **Improved guest mode** — full server-side support via `chirp-guest` Edge Function
-- **Account recovery** — password reset via contact email
+- **reposts** 
 
 ## Download & install
 
@@ -61,20 +56,6 @@ with a purple-blue theme.
 The same APK is produced by every GitHub Actions build
 (`build-<number>` releases are created automatically on each push).
 
-## Build from source
-
-```sh
-bash app.sh        # builds + signs out/chirp.apk
-# bash build.sh    # identical file, same result
-```
-
-Needs an Android SDK (build-tools + a platform `android.jar`),
-`javac`, `curl` and `zip`. The script downloads BouncyCastle,
-compiles with `--min-api 8` and produces a v1-signed APK
-(dev keystore `build/chirp.jks`, password `android`).
-
-On GitHub, Actions runs `bash app.sh` and publishes the APK —
-that's how the release builds above are made.
 
 ## How it works
 
@@ -94,28 +75,3 @@ src/app/chirp/old/
   and the REST API (`post_feed`, `posts`, `likes`, `follows`,
   `profiles`, `profile_stats`).
 
-### ⚠️ `app.sh` embeds copies of the sources
-
-`app.sh`/`build.sh` carry the Java files inside shell heredocs (one
-file in → APK out, which is how GitHub builds it). **Never edit the
-copies inside `app.sh` by hand.** The workflow is:
-
-```sh
-# 1. edit files in src/
-# 2. regenerate the build scripts:
-python3 tools/make_app_sh.py
-# 3. commit app.sh + build.sh together with the .java changes
-```
-
-## Project layout
-
-```
-app.sh / build.sh        self-contained build scripts (generated)
-src/app/chirp/old/       Android sources (Http / Api / MainActivity)
-supabase/                optional server setup (SQL + chirp-guest function)
-tools/make_app_sh.py     regenerates app.sh/build.sh from src/
-.github/workflows/       GitHub Actions: build APK + publish release
-```
-
-
-*Chirp — Twitter, for the phones everyone else forgot.*
