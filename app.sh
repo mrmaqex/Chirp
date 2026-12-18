@@ -15,7 +15,7 @@ rm -rf build out libs assets src
 mkdir -p build/classes build/dex out libs assets src/app/chirp/old
 
 # ---------- Trusted root certificates (old phones carry a list that is far too old) ----------
-CA=/etc/ssl/certs/ca-certificates.crt
+CA="$PREFIX/etc/tls/cacert.pem"
 if [ ! -s "$CA" ]; then echo "Missing $CA"; exit 1; fi
 cp "$CA" assets/cacerts.pem
 ls -l assets
