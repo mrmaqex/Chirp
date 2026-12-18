@@ -28,7 +28,6 @@ with a purple-blue theme.
 - **Posts** — up to 1000 characters, **♥ inline like** right in the feed, replies, delete your own posts with 5-second undo, **edit posts** (within 15 min), **photo attachments** (up to 5 MB, thumbnails in feed), **video attachments** (up to 4 MB, 20s)
 - **Profiles** — round avatar photo upload, display name, bio, location and website editing, follower/following/post counts, verified owner badge, **custom profile accent color**, **pinned post**
 - **People** — search users, discover people to follow, follow/unfollow, full **Following** and **Followers** lists
-- **Mentions** — type `@` to search and insert usernames while composing
 - **Drafts** — save multiple drafts, load them later from the compose screen
 - **Photos** — full-screen photo viewer with zoom + save button, EXIF orientation handling
 - **Themes** — light / dark / AMOLED / high-contrast, adjustable text size
