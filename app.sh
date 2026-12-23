@@ -40,8 +40,8 @@ cat > AndroidManifest.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.chirp.old"
-    android:versionCode="14"
-    android:versionName="1.0">
+    android:versionCode="15"
+    android:versionName="1.1">
     <uses-sdk android:minSdkVersion="8" android:targetSdkVersion="10" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -618,8 +618,8 @@ public class Api {
     static String userId;
     static SharedPreferences prefs;
 
-    static final int VERSION_CODE = 14;
-    static final String VERSION_NAME = "1.0";
+    static final int VERSION_CODE = 15;
+    static final String VERSION_NAME = "1.1";
     static final String BUCKET = "post-images";
     static long lastFresh;
 
@@ -1661,6 +1661,7 @@ public class MainActivity extends Activity {
     static final int[] SIZE_PT = { 11, 13, 15, 17, 20 };
     static final String[] QUALITY = { "Low (small and fast)", "Medium", "High",
             "Original (up to 5 MB)" };
+    static final String[] QUALITY_SHORT = { "Low", "Medium", "High", "Original" };
 
     static final String[] ACCENT_KEYS = { "purple", "blue", "pink", "teal", "orange", "red" };
     static final int[] ACCENT_COLORS = { 0xFF9B5DE5, 0xFF4EA8FF, 0xFFFF5FA2, 0xFF2EC4B6,
@@ -1824,8 +1825,8 @@ public class MainActivity extends Activity {
     private long composeCommunity = 0;
     private int[] unread = { 0, 0 };
     private boolean adminFlag;
-    private Button tabNotif;
-    private Button tabMsg;
+    private Button notifChip;
+    private Button msgChip;
     private Button adminChip;
     private boolean coverPick;
     private MediaRecorder recorder;
@@ -2139,44 +2140,23 @@ public class MainActivity extends Activity {
     private View tabBar(int active) {
         LinearLayout bar = rowOf();
         bar.setBackgroundColor(CARD);
-        bar.setPadding(dp(2), dp(2), dp(2), dp(2));
-        String[] names = { "Home", "Search", "Notifications", "Messages", "Me" };
+        bar.setPadding(dp(3), dp(3), dp(3), dp(3));
+        String[] names = { "Home", "Search", "Me", "Settings" };
         for (int i = 0; i < names.length; i++) {
             final int t = i;
             Button b = small(names[i], i == active);
-            b.setTextSize(9);
+            b.setTextSize(12);
             b.setSingleLine(true);
-            b.setPadding(dp(1), dp(6), dp(1), dp(6));
-            b.setMinHeight(dp(38));
-            if (i == 2) {
-                tabNotif = b;
-            }
-            if (i == 3) {
-                tabMsg = b;
-            }
+            b.setPadding(dp(4), dp(6), dp(4), dp(6));
+            b.setMinHeight(dp(42));
             b.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     openTab(t);
                 }
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, WRAP, 1f);
-            lp.setMargins(dp(1), 0, dp(1), 0);
-            bar.addView(b, lp);
+            bar.addView(b, weighted());
         }
-        updateTabLabels();
         return bar;
-    }
-
-    private void updateTabLabels() {
-        if (tabNotif != null) {
-            tabNotif.setText(unread[1] > 0 ? "Notifications\n(" + unread[1] + ")"
-                    : "Notifications");
-            tabNotif.setSingleLine(unread[1] == 0);
-        }
-        if (tabMsg != null) {
-            tabMsg.setText(unread[0] > 0 ? "Messages\n(" + unread[0] + ")" : "Messages");
-            tabMsg.setSingleLine(unread[0] == 0);
-        }
     }
 
     private void openTab(int t) {
@@ -2185,11 +2165,9 @@ public class MainActivity extends Activity {
         } else if (t == 1) {
             showSearch();
         } else if (t == 2) {
-            showAlerts();
-        } else if (t == 3) {
-            showMessages();
-        } else {
             showProfile(Api.username, toHome);
+        } else {
+            showSettings();
         }
     }
 
@@ -2572,29 +2550,6 @@ public class MainActivity extends Activity {
             foot.addView(h.meta, wrapLp());
             col.addView(foot);
             row.addView(col, new LinearLayout.LayoutParams(0, WRAP, 1f));
-            LinearLayout actions = rowOf();
-            actions.setVisibility(View.GONE);
-            actions.setBackgroundDrawable(box(CARD2, 10));
-            actions.setPadding(dp(4), dp(4), dp(4), dp(4));
-            h.actions = actions;
-            h.actReply = small("Reply", false);
-            h.actRepost = small("Repost", false);
-            h.actLike = small("Like", false);
-            h.actBookmark = small("Save", false);
-            h.actMore = small("More", true);
-            Button[] ab = { h.actReply, h.actRepost, h.actLike, h.actBookmark, h.actMore };
-            for (int i = 0; i < ab.length; i++) {
-                ab[i].setTextSize(11);
-                ab[i].setPadding(dp(2), dp(4), dp(2), dp(4));
-                LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0, WRAP, 1f);
-                alp.setMargins(dp(1), 0, dp(1), 0);
-                actions.addView(ab[i], alp);
-            }
-            LinearLayout outer = new LinearLayout(MainActivity.this);
-            outer.setOrientation(LinearLayout.VERTICAL);
-            outer.addView(actions, new LinearLayout.LayoutParams(MATCH, WRAP));
-            outer.addView(row, new LinearLayout.LayoutParams(MATCH, WRAP));
-            h.content = row;
             final Row fh = h;
             final GestureDetector gd = new GestureDetector(MainActivity.this,
                     new GestureDetector.SimpleOnGestureListener() {
@@ -2629,7 +2584,9 @@ public class MainActivity extends Activity {
                             float dx = e2.getX() - e1.getX();
                             float dy = Math.abs(e2.getY() - e1.getY());
                             if (dx > dp(50) && dy < Math.abs(dx)) {
-                                toggleActions(fh);
+                                if (fh.item != null) {
+                                    postActions(fh.item, fh);
+                                }
                                 return true;
                             }
                             return false;
@@ -2640,16 +2597,37 @@ public class MainActivity extends Activity {
                     return gd.onTouchEvent(e);
                 }
             });
-            return outer;
+            return row;
         }
 
-        private void toggleActions(Row h) {
-            if (openRow != null && openRow != h) {
-                openRow.actions.setVisibility(View.GONE);
-            }
-            boolean show = h.actions.getVisibility() != View.VISIBLE;
-            h.actions.setVisibility(show ? View.VISIBLE : View.GONE);
-            openRow = show ? h : null;
+        private void postActions(final JSONObject o, final Row h) {
+            final String[] labels = {
+                    "Reply",
+                    o.optBoolean("reposted_by_me", false) ? "Undo repost" : "Repost",
+                    o.optBoolean("liked_by_me", false) ? "Unlike" : "Like",
+                    o.optBoolean("bookmarked", false) ? "Remove from Saved" : "Save",
+                    "Copy text",
+                    "Open post" };
+            new AlertDialog.Builder(MainActivity.this).setTitle("Post actions")
+                    .setItems(labels, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface d, int which) {
+                            if (which == 0) {
+                                quickReply(o);
+                            } else if (which == 1) {
+                                toggleRepost(o, h);
+                            } else if (which == 2) {
+                                toggleLike(o, h);
+                            } else if (which == 3) {
+                                toggleBookmark(o, h);
+                            } else if (which == 4) {
+                                ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
+                                        .setText(str(o, "body"));
+                                toast("Copied");
+                            } else {
+                                showPost(o, rowBack);
+                            }
+                        }
+                    }).show();
         }
 
         private void toggleLike(final JSONObject o, final Row h) {
@@ -2773,10 +2751,6 @@ public class MainActivity extends Activity {
             int lc = o.optInt("like_count", 0);
             h.like.setText((liked ? "Liked " : "Like ") + lc);
             h.like.setTextColor(liked ? LIKE : LAV);
-            if (h.actLike != null) {
-                h.actLike.setText((liked ? "Liked " : "Like ") + lc);
-                h.actLike.setTextColor(liked ? LIKE : LAV);
-            }
         }
 
         public View getView(int position, View convertView, ViewGroup parent) {
@@ -2831,41 +2805,9 @@ public class MainActivity extends Activity {
                     + o.optInt("views", 0));
             h.item = o;
             bindLike(h, o);
-            h.actRepost.setText(o.optBoolean("reposted_by_me", false) ? "Undo repost" : "Repost");
-            h.actBookmark.setText(o.optBoolean("bookmarked", false) ? "Saved" : "Save");
-            View.OnClickListener likeClick = new View.OnClickListener() {
+            h.like.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     toggleLike(o, h);
-                }
-            };
-            h.like.setOnClickListener(likeClick);
-            h.actLike.setOnClickListener(likeClick);
-            h.actReply.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    h.actions.setVisibility(View.GONE);
-                    openRow = null;
-                    quickReply(o);
-                }
-            });
-            h.actRepost.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    h.actions.setVisibility(View.GONE);
-                    openRow = null;
-                    toggleRepost(o, h);
-                }
-            });
-            h.actBookmark.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    h.actions.setVisibility(View.GONE);
-                    openRow = null;
-                    toggleBookmark(o, h);
-                }
-            });
-            h.actMore.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    h.actions.setVisibility(View.GONE);
-                    openRow = null;
-                    showPost(o, rowBack);
                 }
             });
             return row;
@@ -3830,12 +3772,16 @@ public class MainActivity extends Activity {
         HorizontalScrollView chipScroll = new HorizontalScrollView(this);
         chipScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = rowOf();
+        notifChip = small("Notifications", false);
+        msgChip = small("Messages", false);
         Button savedChip = small("Saved", false);
         Button reqChip = small("Requests", false);
         Button listsChip = small("Lists", false);
         Button commChip = small("Communities", false);
         adminChip = small("Admin", false);
         adminChip.setVisibility(View.GONE);
+        chips.addView(notifChip, wrapLp());
+        chips.addView(msgChip, wrapLp());
         chips.addView(savedChip, wrapLp());
         chips.addView(reqChip, wrapLp());
         chips.addView(listsChip, wrapLp());
@@ -3907,6 +3853,16 @@ public class MainActivity extends Activity {
                 refreshFeed(false);
             }
         });
+        notifChip.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                showAlerts();
+            }
+        });
+        msgChip.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                showMessages();
+            }
+        });
         savedChip.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 showSaved();
@@ -3967,7 +3923,7 @@ public class MainActivity extends Activity {
         l.addView(top, new LinearLayout.LayoutParams(MATCH, WRAP));
 
         final EditText compose = multiline("What's happening? (up to 1000 characters)", 1000);
-        compose.setMinLines(5);
+        compose.setMinLines(3);
         compose.setText(Api.prefs.getString("draft_cur", ""));
         add(l, compose);
         final TextView counter = sub(compose.getText().length() + "/1000", 11);
@@ -4449,11 +4405,9 @@ public class MainActivity extends Activity {
             }
         };
         relabel.run();
-        Button likedBy = styled("Liked by", false, 14);
-        Button profile = styled("@" + author, false, 14);
+        Button profile = styled("Profile", false, 14);
         LinearLayout row1 = rowOf();
         row1.addView(like, weighted());
-        row1.addView(likedBy, weighted());
         row1.addView(profile, weighted());
         add(h, row1);
 
@@ -4489,8 +4443,10 @@ public class MainActivity extends Activity {
         LinearLayout rowR = rowOf();
         rowR.addView(repostB, weighted());
         rowR.addView(saveB, weighted());
-        rowR.addView(reportB, weighted());
         add(h, rowR);
+        if (!mine) {
+            add(h, reportB);
+        }
 
         repostB.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -4570,9 +4526,9 @@ public class MainActivity extends Activity {
         if (mine) {
             LinearLayout row3 = rowOf();
             final boolean canEdit = ageMinutes(str(p, "created_at")) < 15;
-            Button edit = styled(canEdit ? "Edit" : "Edit (15 min over)", false, 13);
+            Button edit = styled(canEdit ? "Edit" : "Edit (locked)", false, 13);
             edit.setEnabled(canEdit);
-            final Button pin = styled("Pin to profile", false, 13);
+            final Button pin = styled("Pin", false, 13);
             Button del = styled("Delete", false, 13);
             row3.addView(edit, weighted());
             row3.addView(pin, weighted());
@@ -4650,12 +4606,18 @@ public class MainActivity extends Activity {
         final PostAdapter rAdapter = new PostAdapter(rPosts);
         rl.setAdapter(rAdapter);
 
-        final EditText reply = multiline("Write a reply (up to 500 characters)", 500);
-        final Button send = styled("Reply", true, 15);
+        final EditText reply = field("Write a reply...", InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        reply.setFilters(new InputFilter[] { new InputFilter.LengthFilter(500) });
+        reply.setMaxLines(3);
+        reply.setMinHeight(dp(40));
+        final Button send = styled("Reply", true, 13);
+        LinearLayout replyRow = rowOf();
+        replyRow.addView(reply, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        replyRow.addView(send, wrapLp());
         LinearLayout l = column();
         l.addView(rl, fill());
-        add(l, reply);
-        add(l, send);
+        add(l, replyRow);
         screen(l, -1, back);
 
         final Runnable loadReplies = new Runnable() {
@@ -4704,15 +4666,6 @@ public class MainActivity extends Activity {
                         like.setEnabled(true);
                     }
                 }, st);
-            }
-        });
-        likedBy.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                showPeople("Liked by", new Loader() {
-                    public ArrayList<String> load() throws Exception {
-                        return Api.likedBy(id);
-                    }
-                }, reopen, st);
             }
         });
         profile.setOnClickListener(new View.OnClickListener() {
@@ -4826,13 +4779,13 @@ public class MainActivity extends Activity {
         counts.addView(followingB, weighted());
         add(h, counts);
 
-        final Button follow = styled("Follow", true, 14);
-        final Button edit = styled("Edit profile", true, 14);
-        final Button message = styled("Message", false, 14);
-        final Button gallery = styled("Photos", false, 14);
-        final Button listB = styled("Add to list", false, 14);
-        final Button reportU = styled("Report", false, 14);
-        final Button settingsB = styled("Settings", false, 14);
+        final Button follow = styled("Follow", true, 13);
+        final Button edit = styled("Edit profile", true, 13);
+        final Button message = styled("Message", false, 13);
+        final Button gallery = styled("Photos", false, 13);
+        final Button listB = styled("Add to list", false, 13);
+        final Button reportU = styled("Report", false, 13);
+        final Button settingsB = styled("Settings", false, 13);
         follow.setVisibility(View.GONE);
         edit.setVisibility(View.GONE);
         settingsB.setVisibility(View.GONE);
@@ -4846,11 +4799,11 @@ public class MainActivity extends Activity {
         act1.addView(message, weighted());
         add(h, act1);
         LinearLayout act2 = rowOf();
-        act2.addView(settingsB, weighted());
         act2.addView(gallery, weighted());
         act2.addView(listB, weighted());
         act2.addView(reportU, weighted());
         add(h, act2);
+        add(h, settingsB);
         final TextView st = statusText();
         add(h, st);
         add(h, sub("Posts", 14));
@@ -4863,7 +4816,7 @@ public class MainActivity extends Activity {
         pl.setAdapter(pAdapter);
         LinearLayout l = column();
         l.addView(pl, fill());
-        screen(l, me ? 4 : -1, back);
+        screen(l, me ? 2 : -1, back);
 
         final JSONObject[] prof = new JSONObject[1];
         final JSONArray[] feed = new JSONArray[1];
@@ -4926,7 +4879,7 @@ public class MainActivity extends Activity {
                 followersB.setText("Followers " + followers[0]);
                 followingB.setText("Following " + o.optInt("following", 0));
                 follow.setText(following[0] ? "Unfollow"
-                        : (pending[0] ? "Requested (tap to cancel)" : "Follow"));
+                        : (pending[0] ? "Requested" : "Follow"));
                 followsYou.setVisibility(followsMe[0] ? View.VISIBLE : View.GONE);
                 followsYou.setText(followsMe[0] ? "Follows you" : "");
             }
@@ -5154,10 +5107,10 @@ public class MainActivity extends Activity {
         top.addView(avatar, new LinearLayout.LayoutParams(dp(96), dp(96)));
         LinearLayout side = new LinearLayout(this);
         side.setOrientation(LinearLayout.VERTICAL);
-        final Button change = styled("Change picture", false, 13);
-        final Button remove = styled("Remove picture", false, 13);
-        final Button changeCover = styled("Change cover", false, 13);
-        final Button removeCover = styled("Remove cover", false, 13);
+        final Button change = small("Change photo", false);
+        final Button remove = small("Remove photo", false);
+        final Button changeCover = small("Change cover", false);
+        final Button removeCover = small("Remove cover", false);
         side.addView(change, wide());
         side.addView(remove, wide());
         side.addView(changeCover, wide());
@@ -5249,7 +5202,7 @@ public class MainActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(BG);
         sv.addView(l);
-        screen(sv, 4, done);
+        screen(sv, 2, done);
 
         change.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -5342,7 +5295,7 @@ public class MainActivity extends Activity {
         add(l, title("Search"));
         final EditText q = field("Search people or posts",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        Button go = styled("Search", true, 14);
+        Button go = small("Search", true);
         LinearLayout row = rowOf();
         row.addView(q, new LinearLayout.LayoutParams(0, WRAP, 1f));
         row.addView(go, wrapLp());
@@ -5599,7 +5552,9 @@ public class MainActivity extends Activity {
                 + "\"Theme default\" uses the color of the theme above.", 12));
 
         add(l, text("Photos and data", 16));
-        final Button quality = styled("Photo quality: " + QUALITY[Api.prefs.getInt("photoq", 1)],
+        final int qidx = Api.prefs.getInt("photoq", 1);
+        final Button quality = styled("Photo quality: "
+                + QUALITY_SHORT[qidx < 0 || qidx >= QUALITY_SHORT.length ? 1 : qidx],
                 false, 14);
         final Button low = styled("Low data mode: " + (lowData() ? "ON" : "OFF"), false, 14);
         add(l, quality);
@@ -5631,7 +5586,7 @@ public class MainActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(BG);
         sv.addView(l);
-        screen(sv, 4, toHome);
+        screen(sv, 3, toHome);
 
         theme.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -5854,7 +5809,14 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         unread = c;
-                        updateTabLabels();
+                        if (notifChip != null) {
+                            notifChip.setText("Notifications"
+                                    + (unread[1] > 0 ? " (" + unread[1] + ")" : ""));
+                        }
+                        if (msgChip != null) {
+                            msgChip.setText("Messages"
+                                    + (unread[0] > 0 ? " (" + unread[0] + ")" : ""));
+                        }
                     }
                 });
             }
@@ -6792,7 +6754,7 @@ public class MainActivity extends Activity {
         ListView lv = styledList();
         lv.setAdapter(ad);
         l.addView(lv, fill());
-        screen(l, 3, toHome);
+        screen(l, -1, toHome);
         st.setText("Loading...");
         final JSONArray[] box = new JSONArray[1];
         async(new Work() {
@@ -6815,8 +6777,8 @@ public class MainActivity extends Activity {
                             } else if (preview.startsWith("[image] ")) {
                                 preview = "[photo]";
                             }
-                            if (preview.length() > 60) {
-                                preview = preview.substring(0, 60) + "...";
+                            if (preview.length() > 40) {
+                                preview = preview.substring(0, 40) + "...";
                             }
                             int u = o.optInt("unread", 0);
                             labels.add(who + "   " + timeAgo(o.optString("last_at"))
@@ -7025,13 +6987,10 @@ public class MainActivity extends Activity {
         LinearLayout top = rowOf();
         Button back = small("Back", false);
         top.addView(back, wrapLp());
-        final ImageView cav = new ImageView(this);
-        bindAvatar(cav, otherAvatar == null ? "" : otherAvatar, otherName, dp(34));
-        top.addView(cav, new LinearLayout.LayoutParams(dp(34), dp(34)));
         LinearLayout who = new LinearLayout(this);
         who.setOrientation(LinearLayout.VERTICAL);
-        who.setPadding(dp(8), 0, 0, 0);
-        TextView heading = text("@" + otherName, 16);
+        who.setPadding(dp(4), 0, 0, 0);
+        TextView heading = text("@" + otherName, 14);
         heading.setTypeface(null, Typeface.BOLD);
         final TextView presence = sub("", 11);
         who.addView(heading);
@@ -7109,7 +7068,7 @@ public class MainActivity extends Activity {
         inputRow.addView(send, wrapLp());
         add(l, inputRow);
         LinearLayout tools = rowOf();
-        final Button voice = small("Voice note", false);
+        final Button voice = small("Voice", false);
         final Button photo = small("Photo", false);
         final Button refresh = small("Refresh", false);
         tools.addView(voice, weighted());
@@ -7284,10 +7243,8 @@ public class MainActivity extends Activity {
         add(l, title("Notifications"));
         LinearLayout topRow = rowOf();
         Button markB = small("Mark all read", true);
-        Button reqB = small("Follow requests", false);
         Button alertRefresh = small("Refresh", false);
         topRow.addView(markB, weighted());
-        topRow.addView(reqB, weighted());
         topRow.addView(alertRefresh, weighted());
         add(l, topRow);
         final TextView st = statusText();
@@ -7298,7 +7255,7 @@ public class MainActivity extends Activity {
         ListView lv = styledList();
         lv.setAdapter(ad);
         l.addView(lv, fill());
-        screen(l, 2, toHome);
+        screen(l, -1, toHome);
         st.setText("Loading...");
         final JSONArray[] res = new JSONArray[1];
         async(new Work() {
@@ -7373,11 +7330,6 @@ public class MainActivity extends Activity {
                         showAlerts();
                     }
                 }, null, st);
-            }
-        });
-        reqB.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                showRequests();
             }
         });
         alertRefresh.setOnClickListener(new View.OnClickListener() {
@@ -7580,7 +7532,7 @@ EOF
 "$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" \
   --manifest AndroidManifest.xml -A assets \
   --min-sdk-version 8 --target-sdk-version 10 \
-  --version-code 14 --version-name "1.0"
+  --version-code 15 --version-name "1.1"
 
 CP="libs/bcprov.jar:libs/bctls.jar:libs/bcutil.jar"
 javac -source 8 -target 8 -Xlint:-options \

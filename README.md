@@ -1,18 +1,18 @@
 # Chirp
 
-![version](https://img.shields.io/badge/version-1.0-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
+![version](https://img.shields.io/badge/version-1.1-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
 
 **A Twitter-style social app built for very old Android phones.**
 Modern social features — accounts, posts, likes, replies, photos,
 profiles, follows and private chats — running on devices from the
-Android 2.2 era. Version 1.0 is a cleaner, faster redesign with the
-same familiar layout, plus dark-first themes and many fixes.
+Android 2.2 era. Version 1.1 keeps the simple 0.8.1-style 4-tab layout
+and adds fixes, a cleaner dark-first look and small-screen tuning.
 
 > Created by **@mrmaqex_founder** (verified owner account — look for
 > the blue checkmark in the app).
 >
 > Tested on real hardware: **Vodafone Smart 2 / Samsung Galaxy Prevail
-> (Android 2.3)**. Works from Android 2.2 to Android 4 and newer.
+> (Android 2.3, 320x480)**. Works from Android 2.2 to Android 4 and newer.
 
 ## Screenshots
 
@@ -22,22 +22,24 @@ same familiar layout, plus dark-first themes and many fixes.
 
 <p align="center"><i>Running on real hardware: Vodafone Smart 2, Android 2.3.</i></p>
 
-## What's new in v1.0
+## What's new in v1.1
 
-- **Redesigned look** — dark-first palette, 9 themes (Dark, Slate, Plum, Forest, Light, Black, Sunset, Ocean, Rose), app accent color, cleaner spacing
-- **5 bottom tabs pinned to the bottom** — Home, Search, Notifications, Messages, Me (Settings moved inside Me)
-- **Notifications** — renamed from Alerts; unread count on the tab, Mark all read, Refresh button and Loading text
-- **Chats (WhatsApp-style)** — bubbles (yours on the right in accent color), online / last seen, read ticks (✓ sent, ✓✓ read), unread counts, send photos in chat, voice notes, input pinned at the bottom
-- **Feed gestures** — swipe right on a post for Reply, Repost, Like, Save, More; double-tap to like; compact "What's new?" bar opens the full editor; Refresh button
-- **Profile** — "Follows you" label, Settings button on your profile, character counters on every edit field, clear error messages
-- **Fixes** — profile saving (empty birthday, birthday text like "12 May", pronouns limit 60, links 400), community creation, bottom bar gap on small phones, database limits updated
-- **Speed** — cached images and shapes, hardware acceleration on newer phones, faster list scrolling
-- **Owner/admin only tools** — hidden from normal users and shown only to admin accounts: open reports, delete reported posts, ban users
+- **Simple 4-tab layout** — Home, Search, Me, Settings pinned to the bottom edge. Settings tab is back.
+- **Notifications and Messages** — buttons at the top of Home with unread counts. "Alerts" is now "Notifications" everywhere.
+- **Post actions** — swipe right on a post (or long-press) opens a clean list: Reply, Repost, Like, Save, Copy text, Open post. The cramped action-button row is gone.
+- **Small-screen fixes** — fixed cut-off and crowded buttons on Home, Post, Compose, Profile, Edit profile, Chats, Notifications, Messages, Search and Settings (for 320x480 Android 2.3 phones).
+- **Chats** — bubbles, online / last seen, sent (✓) and read (✓✓) ticks, photos in chat, voice notes, input pinned at bottom.
+- **Profile fixes** — saving works (empty birthday, birthday text like "12 May", pronouns 60, links 400), character counters on every edit field, clear error messages, "Follows you" label.
+- **Community creation fixed** — creator is sent and the database has a default.
+- **Look** — dark-first palette, 9 themes (Dark, Slate, Plum, Forest, Light, Black, Sunset, Ocean, Rose), app accent color.
+- **Refresh buttons + "Loading..." text** on feeds, notifications and messages.
+- **Speed** — cached images and shapes, hardware acceleration on newer phones.
+- **Owner/admin only tools** — hidden from normal users and shown only to admin accounts: open reports, delete reported posts, ban users.
 
 ## Features from earlier versions, still here
 
 - **Messages (private chats)** — conversation list with unread counts, Message button on profiles, delete your own messages
-- **Notifications** — likes, replies, follows, follow requests, mentions, reposts and quotes, only visible to the account they belong to
+- **Notifications** — likes, replies, follows, follow requests, mentions, reposts and quotes, private to each account
 - **Reposts, Bookmarks, Saved** — Repost / Undo repost, repost counts, save posts for later
 - **Polls** — 2 to 4 options, vote, see results
 - **Voice notes (audio)** — up to 30 seconds in posts and chats
@@ -73,7 +75,7 @@ The same APK is produced by every GitHub Actions build
   the correct type, add `audio/amr` to the bucket's allowed MIME types
   in the Supabase dashboard.
 - The in-app "new version" notice reads `app_info`. Set
-  `latest_version_code` to `14` and `latest_version_name` to `1.0` in
+  `latest_version_code` to `15` and `latest_version_name` to `1.1` in
   the Supabase table editor to announce this version.
 
 ## How it works

@@ -27,17 +27,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NOTES=$(cat <<'EOF'
-          Chirp v1.0 - Twitter-style app for very old Android phones (Android 2.2+, tested on Vodafone Smart 2 / Android 2.3). Cleaner, faster redesign with the same familiar layout.
+          Chirp v1.1 - Twitter-style app for very old Android phones (Android 2.2+, tested on Vodafone Smart 2 / Android 2.3). Simple, clean layout made for small 320x480 screens.
 
-          New in 1.0:
-          - Redesigned look: dark-first palette, 9 themes (Dark, Slate, Plum, Forest, Light, Black, Sunset, Ocean, Rose) and app accent color
-          - 5 bottom tabs pinned to the bottom: Home, Search, Notifications, Messages, Me (Settings moved inside Me)
-          - Notifications: renamed from Alerts; unread count on the tab, Mark all read, Refresh
-          - Chats: WhatsApp-style bubbles, online / last seen, read ticks (sent, read), unread counts, send photos in chat, voice notes, input pinned at bottom
-          - Feed: swipe right on a post for Reply, Repost, Like, Save, More; double-tap to like; compact "What's new?" bar that opens the editor; Refresh button and Loading text
-          - Profile: "Follows you" label, Settings button, character counters on every edit field, clear error messages
-          - Fixed: saving your profile (empty birthday, birthday text, pronouns length), creating a community, bottom bar gap on small phones
-          - Speed: image cache, faster list scrolling, hardware acceleration on newer phones
+          New in 1.1:
+          - Back to the simple 4-tab bottom bar: Home, Search, Me, Settings (Settings tab is back)
+          - Notifications and Messages are buttons at the top of Home again, with unread counts
+          - Swipe right on a post (or long-press) opens a clean Post actions list: Reply, Repost, Like, Save, Copy text, Open post. No more cramped small buttons.
+          - Double-tap a post to like; like button stays on each post
+          - Fixed cut-off and crowded buttons on Home, Post screen, Compose, Profile, Edit profile, Chats, Notifications, Messages, Search and Settings
+          - Chats: simple bubbles, online / last seen, sent and read ticks, photos in chat, voice notes, input at the bottom
+          - Edit profile: character counters, pronouns 60, links 400, birthday text like "12 May" or "12.5", empty birthday fixed
+          - Community creation fixed; profile saving fixed
+          - Dark-first themes (9 themes) and app accent color; cleaner spacing
+          - Character counters on forms and plain error messages
+          - Refresh buttons and "Loading..." text on feeds, notifications and messages
           - Owner/admin only tools (hidden from normal users; only admin accounts see the Admin button): open reports, delete reported posts, ban users
 
           Still here: accounts, timelines, 1000-character posts, likes, replies, edits, delete with undo, photos, videos, voice notes, polls, hashtags, search, lists, communities, bookmarks, private accounts, follow requests, reports, drafts, low-data mode.
@@ -46,7 +49,7 @@ jobs:
           EOF
           )
           gh release create "build-${{ github.run_number }}" out/chirp.apk \
-            --title "Chirp build ${{ github.run_number }} (v1.0)" \
+            --title "Chirp build ${{ github.run_number }} (v1.1)" \
             --notes "$NOTES"
 
       - uses: actions/upload-artifact@v4
