@@ -31,7 +31,7 @@ adds messaging, alerts, polls, voice notes and more.
 - **Polls** — add 2 to 4 options when writing a post, vote, see results
 - **Voice notes (audio)** — record up to 30 seconds in the composer or in a chat, play back in the post screen
 - **Reports** — report a post or a user with a reason
-- **Admin tools** — for admin accounts: open reports, delete reported posts, ban users
+- **Owner/admin only tools** — hidden from normal users and shown only to admin accounts: open reports, delete reported posts, ban users
 - **Search posts + hashtags** — Search tab has People / Posts / Tags, trending hashtags, tappable `#tags` in posts
 - **Lists** — private groups of people with their own feed; Add to list on profiles
 - **Communities** — create or join a group, post inside it, member list

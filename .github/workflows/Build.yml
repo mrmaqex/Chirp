@@ -36,7 +36,7 @@ jobs:
           - Polls: 2 to 4 options, vote, see results
           - Voice notes (audio): up to 30 seconds in posts and chats
           - Reports: report posts and users
-          - Admin tools: open reports, delete reported posts, ban users (admin accounts only)
+          - Owner/admin only tools (hidden from normal users; only admin accounts see the Admin button): open reports, delete reported posts, ban users
           - Search posts and #hashtags, trending hashtags
           - Lists and Communities
           - Profile cover photo, pronouns, links, birthday, Active status, mutual followers, media gallery
