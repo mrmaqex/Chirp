@@ -1,12 +1,12 @@
 # Chirp
 
-![version](https://img.shields.io/badge/version-1.1-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
+![version](https://img.shields.io/badge/version-1.2-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
 
 **A Twitter-style social app built for very old Android phones.**
 Modern social features — accounts, posts, likes, replies, photos,
 profiles, follows and private chats — running on devices from the
-Android 2.2 era. Version 1.1 keeps the simple 0.8.1-style 4-tab layout
-and adds fixes, a cleaner dark-first look and small-screen tuning.
+Android 2.2 era. Version 1.2 keeps the simple 0.8.1-style 4-tab layout
+and fixes the small-screen issues seen on a real Vodafone Smart 2.
 
 > Created by **@mrmaqex_founder** (verified owner account — look for
 > the blue checkmark in the app).
@@ -21,6 +21,12 @@ and adds fixes, a cleaner dark-first look and small-screen tuning.
 </p>
 
 <p align="center"><i>Running on real hardware: Vodafone Smart 2, Android 2.3.</i></p>
+
+## What's new in v1.2
+
+- **Bottom bar gap fixed** — no empty space under the tabs on Android 2.3 phones
+- **Home shortcuts** — two fixed rows; Notifications, Messages and Saved on row one, Requests, Lists, Communities and Admin on row two; nothing cut off
+- **Post row header** — author name and verified badge on one line; time moved to the stats line, so "17 hours ago" no longer wraps into three lines
 
 ## What's new in v1.1
 
@@ -75,7 +81,7 @@ The same APK is produced by every GitHub Actions build
   the correct type, add `audio/amr` to the bucket's allowed MIME types
   in the Supabase dashboard.
 - The in-app "new version" notice reads `app_info`. Set
-  `latest_version_code` to `15` and `latest_version_name` to `1.1` in
+  `latest_version_code` to `16` and `latest_version_name` to `1.2` in
   the Supabase table editor to announce this version.
 
 ## How it works

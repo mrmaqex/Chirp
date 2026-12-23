@@ -556,7 +556,10 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(BG);
         // Only leave space for the system navigation bar if the phone has one.
         int nav = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
-        int bottom = nav > 0 ? getResources().getDimensionPixelSize(nav) : 0;
+        int bottom = 0;
+        if (android.os.Build.VERSION.SDK_INT >= 14 && nav > 0) {
+            bottom = getResources().getDimensionPixelSize(nav);
+        }
         // On big screens keep the content in a comfortable centered column.
         int screenW = getResources().getDisplayMetrics().widthPixels;
         int side = screenW > dp(640) ? (screenW - dp(640)) / 2 : 0;
@@ -957,11 +960,12 @@ public class MainActivity extends Activity {
             LinearLayout head = rowOf();
             h.name = text("", 14);
             h.name.setTypeface(null, Typeface.BOLD);
+            h.name.setSingleLine(true);
             h.verified = tag("verified", 0xFF4EA8FF);
             h.time = sub("", 12);
-            head.addView(h.name, wrapLp());
+            h.time.setVisibility(View.GONE);
+            head.addView(h.name, new LinearLayout.LayoutParams(WRAP, WRAP));
             head.addView(h.verified, wrapLp());
-            head.addView(h.time, wrapLp());
             col.addView(head);
             h.body = text("", textSize());
             col.addView(h.body);
@@ -1230,7 +1234,7 @@ public class MainActivity extends Activity {
             }
             h.tags.setText(mt);
             h.tags.setVisibility(mt.length() == 0 ? View.GONE : View.VISIBLE);
-            h.meta.setText("replies " + o.optInt("reply_count", 0) + "   views "
+            h.meta.setText(when + "   replies " + o.optInt("reply_count", 0) + "   views "
                     + o.optInt("views", 0));
             h.item = o;
             bindLike(h, o);
@@ -2197,10 +2201,9 @@ public class MainActivity extends Activity {
         quickHint.setOnClickListener(openCompose);
         quickPost.setOnClickListener(openCompose);
 
-        // More shortcuts. The row scrolls sideways, so it fits small screens.
-        HorizontalScrollView chipScroll = new HorizontalScrollView(this);
-        chipScroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout chips = rowOf();
+        // More shortcuts in two fixed rows, so nothing is cut off on 320px screens.
+        LinearLayout chips1 = rowOf();
+        LinearLayout chips2 = rowOf();
         notifChip = small("Notifications", false);
         msgChip = small("Messages", false);
         Button savedChip = small("Saved", false);
@@ -2209,15 +2212,21 @@ public class MainActivity extends Activity {
         Button commChip = small("Communities", false);
         adminChip = small("Admin", false);
         adminChip.setVisibility(View.GONE);
-        chips.addView(notifChip, wrapLp());
-        chips.addView(msgChip, wrapLp());
-        chips.addView(savedChip, wrapLp());
-        chips.addView(reqChip, wrapLp());
-        chips.addView(listsChip, wrapLp());
-        chips.addView(commChip, wrapLp());
-        chips.addView(adminChip, wrapLp());
-        chipScroll.addView(chips);
-        l.addView(chipScroll, new LinearLayout.LayoutParams(MATCH, WRAP));
+        Button[] chipArr = { notifChip, msgChip, savedChip, reqChip, listsChip, commChip,
+                adminChip };
+        for (int i = 0; i < chipArr.length; i++) {
+            Button cb = chipArr[i];
+            cb.setTextSize(11);
+            cb.setSingleLine(true);
+            cb.setPadding(dp(6), dp(5), dp(6), dp(5));
+            if (i < 3) {
+                chips1.addView(cb, wrapLp());
+            } else {
+                chips2.addView(cb, wrapLp());
+            }
+        }
+        l.addView(chips1, new LinearLayout.LayoutParams(MATCH, WRAP));
+        l.addView(chips2, new LinearLayout.LayoutParams(MATCH, WRAP));
 
         LinearLayout statusRow = rowOf();
         spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);

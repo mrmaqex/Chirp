@@ -40,8 +40,8 @@ cat > AndroidManifest.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.chirp.old"
-    android:versionCode="15"
-    android:versionName="1.1">
+    android:versionCode="16"
+    android:versionName="1.2">
     <uses-sdk android:minSdkVersion="8" android:targetSdkVersion="10" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -618,8 +618,8 @@ public class Api {
     static String userId;
     static SharedPreferences prefs;
 
-    static final int VERSION_CODE = 15;
-    static final String VERSION_NAME = "1.1";
+    static final int VERSION_CODE = 16;
+    static final String VERSION_NAME = "1.2";
     static final String BUCKET = "post-images";
     static long lastFresh;
 
@@ -2127,7 +2127,10 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(BG);
         // Only leave space for the system navigation bar if the phone has one.
         int nav = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
-        int bottom = nav > 0 ? getResources().getDimensionPixelSize(nav) : 0;
+        int bottom = 0;
+        if (android.os.Build.VERSION.SDK_INT >= 14 && nav > 0) {
+            bottom = getResources().getDimensionPixelSize(nav);
+        }
         // On big screens keep the content in a comfortable centered column.
         int screenW = getResources().getDisplayMetrics().widthPixels;
         int side = screenW > dp(640) ? (screenW - dp(640)) / 2 : 0;
@@ -2528,11 +2531,12 @@ public class MainActivity extends Activity {
             LinearLayout head = rowOf();
             h.name = text("", 14);
             h.name.setTypeface(null, Typeface.BOLD);
+            h.name.setSingleLine(true);
             h.verified = tag("verified", 0xFF4EA8FF);
             h.time = sub("", 12);
-            head.addView(h.name, wrapLp());
+            h.time.setVisibility(View.GONE);
+            head.addView(h.name, new LinearLayout.LayoutParams(WRAP, WRAP));
             head.addView(h.verified, wrapLp());
-            head.addView(h.time, wrapLp());
             col.addView(head);
             h.body = text("", textSize());
             col.addView(h.body);
@@ -2801,7 +2805,7 @@ public class MainActivity extends Activity {
             }
             h.tags.setText(mt);
             h.tags.setVisibility(mt.length() == 0 ? View.GONE : View.VISIBLE);
-            h.meta.setText("replies " + o.optInt("reply_count", 0) + "   views "
+            h.meta.setText(when + "   replies " + o.optInt("reply_count", 0) + "   views "
                     + o.optInt("views", 0));
             h.item = o;
             bindLike(h, o);
@@ -3768,10 +3772,9 @@ public class MainActivity extends Activity {
         quickHint.setOnClickListener(openCompose);
         quickPost.setOnClickListener(openCompose);
 
-        // More shortcuts. The row scrolls sideways, so it fits small screens.
-        HorizontalScrollView chipScroll = new HorizontalScrollView(this);
-        chipScroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout chips = rowOf();
+        // More shortcuts in two fixed rows, so nothing is cut off on 320px screens.
+        LinearLayout chips1 = rowOf();
+        LinearLayout chips2 = rowOf();
         notifChip = small("Notifications", false);
         msgChip = small("Messages", false);
         Button savedChip = small("Saved", false);
@@ -3780,15 +3783,21 @@ public class MainActivity extends Activity {
         Button commChip = small("Communities", false);
         adminChip = small("Admin", false);
         adminChip.setVisibility(View.GONE);
-        chips.addView(notifChip, wrapLp());
-        chips.addView(msgChip, wrapLp());
-        chips.addView(savedChip, wrapLp());
-        chips.addView(reqChip, wrapLp());
-        chips.addView(listsChip, wrapLp());
-        chips.addView(commChip, wrapLp());
-        chips.addView(adminChip, wrapLp());
-        chipScroll.addView(chips);
-        l.addView(chipScroll, new LinearLayout.LayoutParams(MATCH, WRAP));
+        Button[] chipArr = { notifChip, msgChip, savedChip, reqChip, listsChip, commChip,
+                adminChip };
+        for (int i = 0; i < chipArr.length; i++) {
+            Button cb = chipArr[i];
+            cb.setTextSize(11);
+            cb.setSingleLine(true);
+            cb.setPadding(dp(6), dp(5), dp(6), dp(5));
+            if (i < 3) {
+                chips1.addView(cb, wrapLp());
+            } else {
+                chips2.addView(cb, wrapLp());
+            }
+        }
+        l.addView(chips1, new LinearLayout.LayoutParams(MATCH, WRAP));
+        l.addView(chips2, new LinearLayout.LayoutParams(MATCH, WRAP));
 
         LinearLayout statusRow = rowOf();
         spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
@@ -7532,7 +7541,7 @@ EOF
 "$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" \
   --manifest AndroidManifest.xml -A assets \
   --min-sdk-version 8 --target-sdk-version 10 \
-  --version-code 15 --version-name "1.1"
+  --version-code 16 --version-name "1.2"
 
 CP="libs/bcprov.jar:libs/bctls.jar:libs/bcutil.jar"
 javac -source 8 -target 8 -Xlint:-options \
