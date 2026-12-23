@@ -1,12 +1,12 @@
 # Chirp
 
-![version](https://img.shields.io/badge/version-0.9-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
+![version](https://img.shields.io/badge/version-1.0-blueviolet) ![minSdk](https://img.shields.io/badge/Android-2.2%2B%20(API%208)-green) ![backend](https://img.shields.io/badge/backend-Supabase-3ECF8E)
 
 **A Twitter-style social app built for very old Android phones.**
 Modern social features — accounts, posts, likes, replies, photos,
-profiles and follows — running on devices from the Android 2.2 era,
-with a purple-blue theme. Version 0.9 keeps the exact 0.8.1 look and
-adds messaging, alerts, polls, voice notes and more.
+profiles, follows and private chats — running on devices from the
+Android 2.2 era. Version 1.0 is a cleaner, faster redesign with the
+same familiar layout, plus dark-first themes and many fixes.
 
 > Created by **@mrmaqex_founder** (verified owner account — look for
 > the blue checkmark in the app).
@@ -22,36 +22,34 @@ adds messaging, alerts, polls, voice notes and more.
 
 <p align="center"><i>Running on real hardware: Vodafone Smart 2, Android 2.3.</i></p>
 
-## What's new in v0.9
+## What's new in v1.0
 
-- **Messages (private chats)** — conversation list with unread counts, chat screen with bubbles, Message button on profiles, voice notes in chat, delete your own messages
-- **Alerts** — likes, replies, follows, follow requests, mentions, reposts and quotes, with unread counts on the home shortcuts
-- **Reposts** — Repost / Undo repost on any public post, repost counts in the feed
-- **Bookmarks** — Save posts and open them from Saved
-- **Polls** — add 2 to 4 options when writing a post, vote, see results
-- **Voice notes (audio)** — record up to 30 seconds in the composer or in a chat, play back in the post screen
-- **Reports** — report a post or a user with a reason
+- **Redesigned look** — dark-first palette, 9 themes (Dark, Slate, Plum, Forest, Light, Black, Sunset, Ocean, Rose), app accent color, cleaner spacing
+- **5 bottom tabs pinned to the bottom** — Home, Search, Notifications, Messages, Me (Settings moved inside Me)
+- **Notifications** — renamed from Alerts; unread count on the tab, Mark all read, Refresh button and Loading text
+- **Chats (WhatsApp-style)** — bubbles (yours on the right in accent color), online / last seen, read ticks (✓ sent, ✓✓ read), unread counts, send photos in chat, voice notes, input pinned at the bottom
+- **Feed gestures** — swipe right on a post for Reply, Repost, Like, Save, More; double-tap to like; compact "What's new?" bar opens the full editor; Refresh button
+- **Profile** — "Follows you" label, Settings button on your profile, character counters on every edit field, clear error messages
+- **Fixes** — profile saving (empty birthday, birthday text like "12 May", pronouns limit 60, links 400), community creation, bottom bar gap on small phones, database limits updated
+- **Speed** — cached images and shapes, hardware acceleration on newer phones, faster list scrolling
 - **Owner/admin only tools** — hidden from normal users and shown only to admin accounts: open reports, delete reported posts, ban users
-- **Search posts + hashtags** — Search tab has People / Posts / Tags, trending hashtags, tappable `#tags` in posts
-- **Lists** — private groups of people with their own feed; Add to list on profiles
-- **Communities** — create or join a group, post inside it, member list
-- **Profile extras** — profile cover photo, pronouns, links, birthday, "Active" (last seen), "Followed by ..." (mutual followers), media gallery
-- **Private accounts + follow requests** — private profiles, Requests screen with Accept / Deny
-- **More UI customization** — 3 new themes (Sunset, Ocean, Rose), app-wide accent color, content centered on big screens
-- Same 0.8.1 layout, colors, home screen and post rows
 
-## Features (from earlier versions, still here)
+## Features from earlier versions, still here
 
-- **Accounts** — sign up / log in with username *or* email, show/hide password, change password in settings
-- **Timeline** — Everyone / Following / Photos & videos / Most liked, correct relative times, view counts
-- **Posts** — up to 1000 characters, inline ♥ like, replies, delete your own posts with 5-second undo, edit posts (within 15 min), photo attachments (up to 5 MB, thumbnails), video attachments (up to 4 MB, 20s)
-- **Profiles** — round avatar photo upload, display name, bio, location and website editing, follower/following/post counts, verified owner badge, custom profile accent color, pinned post
-- **People** — search users, suggestions, follow/unfollow, Following and Followers lists
-- **Drafts** — save multiple drafts, load them later from the compose screen
-- **Photos** — full-screen photo viewer with zoom + save button, EXIF orientation handling
-- **Themes** — light / dark / AMOLED / high-contrast plus more, adjustable text size
-- **Low-data mode** — load images only when tapped
-- **Built for tiny screens** — one column, 44–48dp touch targets, text labels only, and content stays centered on big screens
+- **Messages (private chats)** — conversation list with unread counts, Message button on profiles, delete your own messages
+- **Notifications** — likes, replies, follows, follow requests, mentions, reposts and quotes, only visible to the account they belong to
+- **Reposts, Bookmarks, Saved** — Repost / Undo repost, repost counts, save posts for later
+- **Polls** — 2 to 4 options, vote, see results
+- **Voice notes (audio)** — up to 30 seconds in posts and chats
+- **Reports** — report a post or a user with a reason
+- **Search posts + hashtags** — People / Posts / Tags tabs, trending hashtags, tappable `#tags`
+- **Lists and Communities** — private people lists with their own feed; create or join communities and post inside them
+- **Profile extras** — cover photo, pronouns, links, birthday, "Active" (last seen), "Followed by ..." (mutual followers), media gallery, private accounts with follow requests
+- **Accounts** — sign up / log in, show/hide password, change password
+- **Timeline** — Everyone / Following / Photos & videos / Most liked, view counts
+- **Posts** — up to 1000 characters, like, replies, delete with 5-second undo, edit (15 min), photos (up to 5 MB), videos (up to 4 MB, 20s)
+- **Drafts, photo viewer with zoom + save, low-data mode, pinned post**
+- **Built for tiny screens** — one column, text labels, content centered on big screens
 - **Certificate pinning** — bundles modern root CAs so old Android TLS stacks can reach Supabase
 
 ## Download & install
@@ -68,21 +66,21 @@ The same APK is produced by every GitHub Actions build
 
 ## Server notes
 
-- All media (avatars, covers, photos, videos, voice notes) uses the
-  `post-images` storage bucket. Voice notes upload as `audio/amr`; if
-  the bucket rejects that type, the app retries with a type the bucket
-  already allows, so it works without changes. To store the correct
-  type, add `audio/amr` to the bucket's allowed MIME types in the
-  Supabase dashboard.
+- All media (avatars, covers, photos, videos, voice notes, chat photos)
+  uses the `post-images` storage bucket. Voice notes upload as
+  `audio/amr`; if the bucket rejects that type, the app retries with a
+  type the bucket already allows, so it works without changes. To store
+  the correct type, add `audio/amr` to the bucket's allowed MIME types
+  in the Supabase dashboard.
 - The in-app "new version" notice reads `app_info`. Set
-  `latest_version_code` to `13` and `latest_version_name` to `0.9` in
+  `latest_version_code` to `14` and `latest_version_name` to `1.0` in
   the Supabase table editor to announce this version.
 
 ## How it works
 
 ```
 src/app/chirp/old/
-├── MainActivity.java   all screens & UI (feed, post, profile, people, messages, alerts, ...)
+├── MainActivity.java   all screens & UI (feed, post, profile, people, chats, notifications, ...)
 ├── Api.java            accounts, posts, messages, lists, communities, admin, media
 ├── Http.java           HTTPS to Supabase via BouncyCastle TLS
 └── Certs.java          certificate chain checker

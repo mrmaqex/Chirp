@@ -27,30 +27,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NOTES=$(cat <<'EOF'
-          Chirp v0.9 - Twitter-style app for very old Android phones (Android 2.2+, tested on Vodafone Smart 2 / Android 2.3). Same look as 0.8.1, with many new features.
+          Chirp v1.0 - Twitter-style app for very old Android phones (Android 2.2+, tested on Vodafone Smart 2 / Android 2.3). Cleaner, faster redesign with the same familiar layout.
 
-          New in 0.9:
-          - Messages: private chats, unread counts, voice notes in chat, delete your own messages
-          - Alerts: likes, replies, follows, follow requests, mentions, reposts, quotes
-          - Reposts and Bookmarks (Saved screen)
-          - Polls: 2 to 4 options, vote, see results
-          - Voice notes (audio): up to 30 seconds in posts and chats
-          - Reports: report posts and users
+          New in 1.0:
+          - Redesigned look: dark-first palette, 9 themes (Dark, Slate, Plum, Forest, Light, Black, Sunset, Ocean, Rose) and app accent color
+          - 5 bottom tabs pinned to the bottom: Home, Search, Notifications, Messages, Me (Settings moved inside Me)
+          - Notifications: renamed from Alerts; unread count on the tab, Mark all read, Refresh
+          - Chats: WhatsApp-style bubbles, online / last seen, read ticks (sent, read), unread counts, send photos in chat, voice notes, input pinned at bottom
+          - Feed: swipe right on a post for Reply, Repost, Like, Save, More; double-tap to like; compact "What's new?" bar that opens the editor; Refresh button and Loading text
+          - Profile: "Follows you" label, Settings button, character counters on every edit field, clear error messages
+          - Fixed: saving your profile (empty birthday, birthday text, pronouns length), creating a community, bottom bar gap on small phones
+          - Speed: image cache, faster list scrolling, hardware acceleration on newer phones
           - Owner/admin only tools (hidden from normal users; only admin accounts see the Admin button): open reports, delete reported posts, ban users
-          - Search posts and #hashtags, trending hashtags
-          - Lists and Communities
-          - Profile cover photo, pronouns, links, birthday, Active status, mutual followers, media gallery
-          - Private accounts with follow requests (Accept / Deny)
-          - 3 new themes (Sunset, Ocean, Rose) and an app-wide accent color
-          - Content centered on big screens, unchanged layout on small phones
 
-          Still here from 0.8.1: accounts, timeline tabs, 1000-char posts, inline likes, replies, edit (15 min), delete with undo, photos and videos, themes, drafts, mentions, pinned post, low-data mode.
+          Still here: accounts, timelines, 1000-character posts, likes, replies, edits, delete with undo, photos, videos, voice notes, polls, hashtags, search, lists, communities, bookmarks, private accounts, follow requests, reports, drafts, low-data mode.
 
           Backend: Supabase. Download chirp.apk below and install. Internet required.
           EOF
           )
           gh release create "build-${{ github.run_number }}" out/chirp.apk \
-            --title "Chirp build ${{ github.run_number }} (v0.9)" \
+            --title "Chirp build ${{ github.run_number }} (v1.0)" \
             --notes "$NOTES"
 
       - uses: actions/upload-artifact@v4

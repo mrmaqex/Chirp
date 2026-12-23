@@ -16,8 +16,8 @@ public class Api {
     static String userId;
     static SharedPreferences prefs;
 
-    static final int VERSION_CODE = 13;
-    static final String VERSION_NAME = "0.9";
+    static final int VERSION_CODE = 14;
+    static final String VERSION_NAME = "1.0";
     static final String BUCKET = "post-images";
     static long lastFresh;
 
@@ -587,17 +587,37 @@ public class Api {
             String accent, String pronouns, String links, String birthday, boolean isPrivate,
             boolean showLastSeen) throws Exception {
         JSONObject o = new JSONObject();
-        o.put("display_name", displayName);
-        o.put("bio", bio);
-        o.put("location", location);
-        o.put("website", website);
+        o.put("display_name", displayName == null ? "" : displayName);
+        o.put("bio", bio == null ? "" : bio);
+        o.put("location", location == null ? "" : location);
+        o.put("website", website == null ? "" : website);
         o.put("accent", accent);
-        o.put("pronouns", pronouns);
-        o.put("links", links);
-        o.put("birthday", birthday);
+        o.put("pronouns", emptyToNull(pronouns));
+        o.put("links", emptyToNull(links));
+        o.put("birthday", emptyToNull(birthday));
         o.put("is_private", isPrivate);
         o.put("show_last_seen", showLastSeen);
         check(authed("PATCH", "/rest/v1/profiles?id=eq." + myId(), o.toString(), MIN));
+    }
+
+    private static Object emptyToNull(String s) {
+        if (s == null || s.trim().length() == 0) {
+            return JSONObject.NULL;
+        }
+        return s.trim();
+    }
+
+    // ---------- presence and follows-you (1.0) ----------
+    static JSONObject presence(String profileId) throws Exception {
+        JSONArray a = getArray("/rest/v1/profiles?select=last_seen,show_last_seen&id=eq."
+                + profileId);
+        return a.length() > 0 ? a.getJSONObject(0) : new JSONObject();
+    }
+
+    static boolean followsMe(String profileId) throws Exception {
+        JSONArray a = getArray("/rest/v1/follows?select=follower_id&follower_id=eq."
+                + profileId + "&followee_id=eq." + myId() + "&status=eq.accepted&limit=1");
+        return a.length() > 0;
     }
 
     static void setCover(String path) throws Exception {
@@ -821,6 +841,7 @@ public class Api {
         JSONObject o = new JSONObject();
         o.put("name", name);
         o.put("description", description);
+        o.put("created_by", myId());
         Http.Resp r = authed("POST", "/rest/v1/communities", o.toString(),
                 "Prefer: return=representation");
         check(r);
