@@ -40,8 +40,8 @@ cat > AndroidManifest.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.chirp.old"
-    android:versionCode="16"
-    android:versionName="1.2">
+    android:versionCode="17"
+    android:versionName="0.9">
     <uses-sdk android:minSdkVersion="8" android:targetSdkVersion="10" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -618,8 +618,8 @@ public class Api {
     static String userId;
     static SharedPreferences prefs;
 
-    static final int VERSION_CODE = 16;
-    static final String VERSION_NAME = "1.2";
+    static final int VERSION_CODE = 17;
+    static final String VERSION_NAME = "0.9";
     static final String BUCKET = "post-images";
     static long lastFresh;
 
@@ -1817,7 +1817,6 @@ public class MainActivity extends Activity {
     private File camFile;
 
     private final HashMap<String, Bitmap> bmpCache = new HashMap<String, Bitmap>();
-    private final HashMap<String, GradientDrawable> boxCache = new HashMap<String, GradientDrawable>();
     private final HashMap<String, Bitmap> avatarCache = new HashMap<String, Bitmap>();
     private final ExecutorService avatarPool = Executors.newSingleThreadExecutor();
 
@@ -1876,14 +1875,10 @@ public class MainActivity extends Activity {
     }
 
     private GradientDrawable box(int color, int radiusDp) {
-        String key = color + ":" + radiusDp;
-        GradientDrawable g = boxCache.get(key);
-        if (g == null) {
-            g = new GradientDrawable();
-            g.setColor(color);
-            g.setCornerRadius(dp(radiusDp));
-            boxCache.put(key, g);
-        }
+        // Each view needs its own drawable; sharing them breaks drawing on Android 2.x.
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(radiusDp));
         return g;
     }
 
@@ -3968,7 +3963,9 @@ public class MainActivity extends Activity {
             poll.setVisibility(View.GONE);
         }
         final Button post = styled("Post", true, 16);
-        add(l, post);
+        LinearLayout.LayoutParams postLp = new LinearLayout.LayoutParams(MATCH, WRAP);
+        postLp.setMargins(dp(3), dp(10), dp(3), dp(4));
+        l.addView(post, postLp);
         final TextView cstatus = statusText();
         add(l, cstatus);
         ScrollView sv = new ScrollView(this);
@@ -7541,7 +7538,7 @@ EOF
 "$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" \
   --manifest AndroidManifest.xml -A assets \
   --min-sdk-version 8 --target-sdk-version 10 \
-  --version-code 16 --version-name "1.2"
+  --version-code 17 --version-name "0.9"
 
 CP="libs/bcprov.jar:libs/bctls.jar:libs/bcutil.jar"
 javac -source 8 -target 8 -Xlint:-options \

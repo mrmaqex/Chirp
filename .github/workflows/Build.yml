@@ -27,9 +27,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NOTES=$(cat <<'EOF'
-          Chirp v1.2 - Twitter-style app for very old Android phones (Android 2.2+, tested on Vodafone Smart 2 / Android 2.3). Simple, clean layout made for small 320x480 screens.
+          Chirp 0.9 (build ${{ github.run_number }}) - Twitter-style app for very old Android phones (Android 2.2+, tested on Vodafone Smart 2 / Android 2.3). Simple, clean layout made for small 320x480 screens.
 
-          Fixed in 1.2 (from a real Vodafone Smart 2 screenshot):
+          Fixed in this build:
+          - Compose "Post" button drawn blank and in the wrong place: buttons no longer share background objects (Android 2.x drawing bug)
+          - "Post" button has clean spacing
+
+          Fixed in the last build (from a real Vodafone Smart 2 screenshot):
           - Removed the empty gap under the bottom bar on Android 2.3 phones
           - Home shortcuts now use two fixed rows, so Notifications is never cut off
           - Post time moved to the stats line, so "17 hours ago" no longer wraps into 3 lines
@@ -55,7 +59,7 @@ jobs:
           EOF
           )
           gh release create "build-${{ github.run_number }}" out/chirp.apk \
-            --title "Chirp build ${{ github.run_number }} (v1.2)" \
+            --title "Chirp build ${{ github.run_number }} (v0.9)" \
             --notes "$NOTES"
 
       - uses: actions/upload-artifact@v4

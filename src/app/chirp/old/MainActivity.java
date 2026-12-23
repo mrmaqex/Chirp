@@ -246,7 +246,6 @@ public class MainActivity extends Activity {
     private File camFile;
 
     private final HashMap<String, Bitmap> bmpCache = new HashMap<String, Bitmap>();
-    private final HashMap<String, GradientDrawable> boxCache = new HashMap<String, GradientDrawable>();
     private final HashMap<String, Bitmap> avatarCache = new HashMap<String, Bitmap>();
     private final ExecutorService avatarPool = Executors.newSingleThreadExecutor();
 
@@ -305,14 +304,10 @@ public class MainActivity extends Activity {
     }
 
     private GradientDrawable box(int color, int radiusDp) {
-        String key = color + ":" + radiusDp;
-        GradientDrawable g = boxCache.get(key);
-        if (g == null) {
-            g = new GradientDrawable();
-            g.setColor(color);
-            g.setCornerRadius(dp(radiusDp));
-            boxCache.put(key, g);
-        }
+        // Each view needs its own drawable; sharing them breaks drawing on Android 2.x.
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(radiusDp));
         return g;
     }
 
@@ -2397,7 +2392,9 @@ public class MainActivity extends Activity {
             poll.setVisibility(View.GONE);
         }
         final Button post = styled("Post", true, 16);
-        add(l, post);
+        LinearLayout.LayoutParams postLp = new LinearLayout.LayoutParams(MATCH, WRAP);
+        postLp.setMargins(dp(3), dp(10), dp(3), dp(4));
+        l.addView(post, postLp);
         final TextView cstatus = statusText();
         add(l, cstatus);
         ScrollView sv = new ScrollView(this);

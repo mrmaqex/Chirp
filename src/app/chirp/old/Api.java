@@ -16,8 +16,8 @@ public class Api {
     static String userId;
     static SharedPreferences prefs;
 
-    static final int VERSION_CODE = 16;
-    static final String VERSION_NAME = "1.2";
+    static final int VERSION_CODE = 17;
+    static final String VERSION_NAME = "0.9";
     static final String BUCKET = "post-images";
     static long lastFresh;
 
