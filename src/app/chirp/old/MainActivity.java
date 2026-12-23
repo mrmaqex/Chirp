@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
 
     // ---------- themes (set by applyTheme) ----------
     static int BG, CARD, CARD2, ACCENT, ACCENT_DARK, TEXT, SUB, LAV, LIKE, ON_ACCENT;
-    static final String[] THEMES = { "Dark", "Slate", "Plum", "Forest", "Light", "Black",
+    static final String[] THEMES = { "Purple", "Slate", "Plum", "Forest", "Light", "Black",
             "Sunset", "Ocean", "Rose" };
     static final String[] SIZES = { "Tiny", "Small", "Medium", "Large", "Huge" };
     static final int[] SIZE_PT = { 11, 13, 15, 17, 20 };
@@ -148,8 +148,8 @@ public class MainActivity extends Activity {
             BG = 0xFF1E0A12; CARD = 0xFF2E121D; CARD2 = 0xFF44202E;
             ACCENT = 0xFFF0648D; ACCENT_DARK = 0xFFC4476C; SUB = 0xFFD4A6B5; LAV = 0xFFFFD6E2;
         } else {
-            BG = 0xFF0E0F12; CARD = 0xFF181A1F; CARD2 = 0xFF23262D;
-            ACCENT = 0xFF4C9AFF; ACCENT_DARK = 0xFF2F6FD0; SUB = 0xFF9AA3AF; LAV = 0xFFDCE6F5;
+            BG = 0xFF140B24; CARD = 0xFF241640; CARD2 = 0xFF33225A;
+            ACCENT = 0xFF9B5DE5; ACCENT_DARK = 0xFF7440B8; SUB = 0xFFB9A8DA; LAV = 0xFFE3D4FF;
         }
         int oa = Api.prefs == null ? -1 : Api.prefs.getInt("themeaccent", -1);
         if (oa >= 0 && oa < ACCENT_COLORS.length) {
@@ -246,6 +246,8 @@ public class MainActivity extends Activity {
     private File camFile;
 
     private final HashMap<String, Bitmap> bmpCache = new HashMap<String, Bitmap>();
+    private final HashMap<String, ArrayList<JSONObject>> chatCache =
+            new HashMap<String, ArrayList<JSONObject>>();
     private final HashMap<String, Bitmap> avatarCache = new HashMap<String, Bitmap>();
     private final ExecutorService avatarPool = Executors.newSingleThreadExecutor();
 
@@ -255,6 +257,7 @@ public class MainActivity extends Activity {
     private boolean adminFlag;
     private Button notifChip;
     private Button msgChip;
+    private Button reqChip;
     private Button adminChip;
     private boolean coverPick;
     private MediaRecorder recorder;
@@ -2202,13 +2205,11 @@ public class MainActivity extends Activity {
         notifChip = small("Notifications", false);
         msgChip = small("Messages", false);
         Button savedChip = small("Saved", false);
-        Button reqChip = small("Requests", false);
-        Button listsChip = small("Lists", false);
-        Button commChip = small("Communities", false);
+        reqChip = small("Requests", false);
+        reqChip.setVisibility(View.GONE);
         adminChip = small("Admin", false);
         adminChip.setVisibility(View.GONE);
-        Button[] chipArr = { notifChip, msgChip, savedChip, reqChip, listsChip, commChip,
-                adminChip };
+        Button[] chipArr = { notifChip, msgChip, savedChip, reqChip, adminChip };
         for (int i = 0; i < chipArr.length; i++) {
             Button cb = chipArr[i];
             cb.setTextSize(11);
@@ -2304,16 +2305,6 @@ public class MainActivity extends Activity {
         reqChip.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 showRequests();
-            }
-        });
-        listsChip.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                showLists();
-            }
-        });
-        commChip.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                showCommunities();
             }
         });
         adminChip.setOnClickListener(new View.OnClickListener() {
@@ -3218,7 +3209,6 @@ public class MainActivity extends Activity {
         final Button edit = styled("Edit profile", true, 13);
         final Button message = styled("Message", false, 13);
         final Button gallery = styled("Photos", false, 13);
-        final Button listB = styled("Add to list", false, 13);
         final Button reportU = styled("Report", false, 13);
         final Button settingsB = styled("Settings", false, 13);
         follow.setVisibility(View.GONE);
@@ -3226,7 +3216,6 @@ public class MainActivity extends Activity {
         settingsB.setVisibility(View.GONE);
         message.setVisibility(View.GONE);
         gallery.setVisibility(View.GONE);
-        listB.setVisibility(View.GONE);
         reportU.setVisibility(View.GONE);
         LinearLayout act1 = rowOf();
         act1.addView(follow, weighted());
@@ -3235,7 +3224,6 @@ public class MainActivity extends Activity {
         add(h, act1);
         LinearLayout act2 = rowOf();
         act2.addView(gallery, weighted());
-        act2.addView(listB, weighted());
         act2.addView(reportU, weighted());
         add(h, act2);
         add(h, settingsB);
@@ -3369,7 +3357,6 @@ public class MainActivity extends Activity {
                 } else {
                     follow.setVisibility(View.VISIBLE);
                     message.setVisibility(View.VISIBLE);
-                    listB.setVisibility(View.VISIBLE);
                     reportU.setVisibility(View.VISIBLE);
                 }
                 gallery.setVisibility(View.VISIBLE);
@@ -3489,13 +3476,6 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 if (prof[0] != null) {
                     showGallery(prof[0].optString("id"), name, reopen);
-                }
-            }
-        });
-        listB.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (prof[0] != null) {
-                    addToListDialog(prof[0].optString("id"), st, reopen);
                 }
             }
         });
@@ -4263,11 +4243,21 @@ public class MainActivity extends Activity {
             public void run() throws Exception {
                 Api.touchLastSeen();
                 final boolean a = Api.isAdmin();
+                boolean priv = false;
+                try {
+                    JSONObject me = Api.profile(Api.username);
+                    priv = me != null && me.optBoolean("is_private", false);
+                } catch (Exception ignore) {
+                }
+                final boolean pv = priv;
                 runOnUiThread(new Runnable() {
                     public void run() {
                         adminFlag = a;
                         if (adminChip != null) {
                             adminChip.setVisibility(adminFlag ? View.VISIBLE : View.GONE);
+                        }
+                        if (reqChip != null) {
+                            reqChip.setVisibility(pv ? View.VISIBLE : View.GONE);
                         }
                     }
                 });
@@ -4319,6 +4309,9 @@ public class MainActivity extends Activity {
         async(new Work() {
             public void run() throws Exception {
                 byte[] d = Api.download(path);
+                if (d == null || d.length < 8) {
+                    throw new Exception("The voice note file is empty.");
+                }
                 audioFile = new File(getCacheDir(), "chirp_voice.amr");
                 FileOutputStream fo = new FileOutputStream(audioFile);
                 try {
@@ -4329,23 +4322,85 @@ public class MainActivity extends Activity {
             }
         }, new Runnable() {
             public void run() {
-                try {
-                    player = new MediaPlayer();
-                    player.setDataSource(audioFile.getAbsolutePath());
-                    player.prepare();
-                    player.start();
+                if (startVoicePlayer(audioFile)) {
                     err.setText("Playing voice note...");
-                    player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                        public void onCompletion(MediaPlayer mp) {
-                            err.setText("");
-                            stopAudio();
-                        }
-                    });
-                } catch (Exception e) {
-                    err.setText("Could not play the voice note on this phone.");
+                    if (player != null) {
+                        player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                            public void onCompletion(MediaPlayer mp) {
+                                err.setText("");
+                                stopAudio();
+                            }
+                        });
+                    }
+                } else {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(Uri.fromFile(audioFile), "audio/*");
+                        startActivity(i);
+                        err.setText("Opening the voice note in your music player...");
+                    } catch (Exception e) {
+                        err.setText("This phone has no player for AMR voice notes.");
+                    }
                 }
             }
         }, null, err);
+    }
+
+    // Tries three ways to play an AMR file; old phones are picky about MediaPlayer.
+    private boolean startVoicePlayer(File f) {
+        FileInputStream fis = null;
+        MediaPlayer mp = null;
+        try {
+            fis = new FileInputStream(f);
+            mp = new MediaPlayer();
+            mp.setAudioStreamType(android.media.AudioManager.STREAM_MUSIC);
+            mp.setDataSource(fis.getFD());
+            mp.prepare();
+            mp.start();
+            player = mp;
+            return true;
+        } catch (Throwable e) {
+            if (mp != null) {
+                try {
+                    mp.release();
+                } catch (Throwable ignore) {
+                }
+            }
+        } finally {
+            if (fis != null) {
+                try {
+                    fis.close();
+                } catch (Throwable ignore) {
+                }
+            }
+        }
+        try {
+            mp = new MediaPlayer();
+            mp.setAudioStreamType(android.media.AudioManager.STREAM_MUSIC);
+            mp.setDataSource(f.getAbsolutePath());
+            mp.prepare();
+            mp.start();
+            player = mp;
+            return true;
+        } catch (Throwable e) {
+            if (mp != null) {
+                try {
+                    mp.release();
+                } catch (Throwable ignore) {
+                }
+            }
+        }
+        try {
+            mp = MediaPlayer.create(this, Uri.fromFile(f));
+            if (mp != null) {
+                mp.setAudioStreamType(android.media.AudioManager.STREAM_MUSIC);
+                mp.start();
+                player = mp;
+                return true;
+            }
+        } catch (Throwable ignore) {
+        }
+        return false;
     }
 
     private void toggleRecord(final Button btn, final TextView st) {
@@ -4407,6 +4462,9 @@ public class MainActivity extends Activity {
             recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
             recorder.setOutputFormat(MediaRecorder.OutputFormat.AMR_NB);
             recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+            recorder.setAudioChannels(1);
+            recorder.setAudioSamplingRate(8000);
+            recorder.setAudioEncodingBitRate(12200);
             recorder.setMaxDuration(30000);
             recorder.setOutputFile(recFile.getAbsolutePath());
             recorder.prepare();
@@ -5398,13 +5456,16 @@ public class MainActivity extends Activity {
                         .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int w) {
                                 final long mid = o.optLong("id");
+                                msgs.remove(o);
+                                chatCache.put(otherId, new ArrayList<JSONObject>(msgs));
+                                ad.notifyDataSetChanged();
                                 async(new Work() {
                                     public void run() throws Exception {
                                         Api.deleteMessage(mid);
                                     }
                                 }, new Runnable() {
                                     public void run() {
-                                        reopen.run();
+                                        load.run();
                                     }
                                 }, null, ast);
                             }
@@ -5418,6 +5479,12 @@ public class MainActivity extends Activity {
     // ---------- chat 1.0: bubbles, presence, read ticks, photos ----------
     private void showChat(final String otherId, final String otherName, final String otherAvatar) {
         final ArrayList<JSONObject> msgs = new ArrayList<JSONObject>();
+        ArrayList<JSONObject> cached = chatCache.get(otherId);
+        if (cached != null) {
+            for (int i = 0; i < cached.size(); i++) {
+                msgs.add(cached.get(i));
+            }
+        }
         LinearLayout l = column();
         LinearLayout top = rowOf();
         Button back = small("Back", false);
@@ -5511,6 +5578,7 @@ public class MainActivity extends Activity {
         tools.addView(refresh, weighted());
         add(l, tools);
         add(l, ast);
+        ast.setText(msgs.size() == 0 ? "Loading..." : "");
         final Runnable reopen = new Runnable() {
             public void run() {
                 showChat(otherId, otherName, otherAvatar);
@@ -5556,6 +5624,7 @@ public class MainActivity extends Activity {
                             }
                         }
                         ad.notifyDataSetChanged();
+                        chatCache.put(otherId, new ArrayList<JSONObject>(msgs));
                         if (msgs.size() > 0) {
                             lv.setSelection(msgs.size() - 1);
                         }
@@ -5655,13 +5724,16 @@ public class MainActivity extends Activity {
                         .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int w) {
                                 final long mid = o.optLong("id");
+                                msgs.remove(o);
+                                chatCache.put(otherId, new ArrayList<JSONObject>(msgs));
+                                ad.notifyDataSetChanged();
                                 async(new Work() {
                                     public void run() throws Exception {
                                         Api.deleteMessage(mid);
                                     }
                                 }, new Runnable() {
                                     public void run() {
-                                        reopen.run();
+                                        load.run();
                                     }
                                 }, null, ast);
                             }

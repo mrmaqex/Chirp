@@ -25,6 +25,11 @@ Each release keeps the version name 0.9; the build number (build-N) is the updat
 
 ## Latest fixes (version 0.9)
 
+- **Voice notes** — better AMR playback: tries three player methods and falls back to the phone's music player; recording is 8 kHz mono AMR
+- **Chat flicker fixed** — chats are cached, so opening a chat or deleting a message no longer shows an empty screen for a few seconds
+- **Communities and Lists removed** — removed from Home, profiles and the app
+- **Requests only for private accounts** — the Requests button on Home shows only when your account is set to private
+- **Default theme is purple** — theme name: Purple
 - **Compose Post button fixed** — buttons no longer share background objects, which drew the Post button blank and in the wrong place on Android 2.3
 - **Bottom bar gap fixed** — no empty space under the tabs on Android 2.3 phones
 - **Home shortcuts** — two fixed rows; Notifications, Messages and Saved on row one, Requests, Lists, Communities and Admin on row two; nothing cut off
@@ -53,7 +58,6 @@ Each release keeps the version name 0.9; the build number (build-N) is the updat
 - **Voice notes (audio)** — up to 30 seconds in posts and chats
 - **Reports** — report a post or a user with a reason
 - **Search posts + hashtags** — People / Posts / Tags tabs, trending hashtags, tappable `#tags`
-- **Lists and Communities** — private people lists with their own feed; create or join communities and post inside them
 - **Profile extras** — cover photo, pronouns, links, birthday, "Active" (last seen), "Followed by ..." (mutual followers), media gallery, private accounts with follow requests
 - **Accounts** — sign up / log in, show/hide password, change password
 - **Timeline** — Everyone / Following / Photos & videos / Most liked, view counts
@@ -83,7 +87,7 @@ The same APK is produced by every GitHub Actions build
   the correct type, add `audio/amr` to the bucket's allowed MIME types
   in the Supabase dashboard.
 - The in-app "new version" notice reads `app_info`. Set
-  `latest_version_code` to `17` and `latest_version_name` to `0.9` in
+  `latest_version_code` to `18` and `latest_version_name` to `0.9` in
   the Supabase table editor to announce this version.
 
 ## How it works

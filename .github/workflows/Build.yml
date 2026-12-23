@@ -29,7 +29,14 @@ jobs:
           NOTES=$(cat <<'EOF'
           Chirp 0.9 (build ${{ github.run_number }}) - Twitter-style app for very old Android phones (Android 2.2+, tested on Vodafone Smart 2 / Android 2.3). Simple, clean layout made for small 320x480 screens.
 
-          Fixed in this build:
+          Final touches in this build:
+          - Voice notes: better AMR playback (3 player methods plus music player fallback) and cleaner 8 kHz mono AMR recording
+          - Chats: messages are cached, so opening a chat or deleting a message no longer shows an empty screen for a few seconds
+          - Removed Communities and Lists from the app
+          - Requests button on Home now appears only when your account is private
+          - Default theme color is purple again (theme name: Purple)
+
+          Fixed in the last build:
           - Compose "Post" button drawn blank and in the wrong place: buttons no longer share background objects (Android 2.x drawing bug)
           - "Post" button has clean spacing
 
@@ -53,7 +60,7 @@ jobs:
           - Refresh buttons and "Loading..." text on feeds, notifications and messages
           - Owner/admin only tools (hidden from normal users; only admin accounts see the Admin button): open reports, delete reported posts, ban users
 
-          Still here: accounts, timelines, 1000-character posts, likes, replies, edits, delete with undo, photos, videos, voice notes, polls, hashtags, search, lists, communities, bookmarks, private accounts, follow requests, reports, drafts, low-data mode.
+          Still here: accounts, timelines, 1000-character posts, likes, replies, edits, delete with undo, photos, videos, voice notes, polls, hashtags, search, bookmarks, private accounts, follow requests, reports, drafts, low-data mode.
 
           Backend: Supabase. Download chirp.apk below and install. Internet required.
           EOF
